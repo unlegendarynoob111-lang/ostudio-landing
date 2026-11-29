@@ -72,20 +72,35 @@ h1, h2, p { margin: 0; }
 }
 
 .brand {
-  display: inline-flex; align-items: center; gap: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  white-space: nowrap;
   font-size: 18px; font-weight: 800; letter-spacing: -0.4px;
   color: var(--brand);
 }
 .brand img { border-radius: 8px; }
 
-.nav { display: flex; align-items: center; gap: 26px; }
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  /* 5 mục: phải giữ 1 dòng, nếu không nav xuống dòng và đè lên logo. */
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
 .nav a {
-  font-size: 14.5px; font-weight: 600; color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
   transition: color 0.16s;
 }
 .nav a:hover, .nav a.on { color: var(--brand); }
 
-.hdr-act { display: flex; align-items: center; gap: 10px; }
+.hdr-act { display: flex; align-items: center; gap: 10px;   flex: none;
+}
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
