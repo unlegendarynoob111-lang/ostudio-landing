@@ -8,10 +8,19 @@ http.createServer((req,res)=>{
  if(route==='/landing-assets/tracking.json'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({tiktokPixelId:process.env.OSTUDIO_TIKTOK_PIXEL_ID||'',facebookPixelId:process.env.OSTUDIO_FACEBOOK_PIXEL_ID||''}));return;}
  if(route==='/')route='/index.html';else if(route.startsWith('/landing-assets/'))route=route.slice('/landing-assets'.length);
  const file=path.resolve(ROOT,'.'+route);if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);res.end();return;}
- const okExt=/\.(html|css|js|svg|png|jpg|jpeg|webp|mp4|mp3|woff2|ttf|ico|json|xml|txt)$/i.test(route);
+ // Đường dẫn THƯ MỤC (kết thúc bằng /) phải đi tiếp để phục vụ index.html bên
+ // trong; chỉ chặn khi vừa không phải thư mục vừa không có đuôi hợp lệ.
+ const laThuMuc=route.endsWith('/');
+ const okExt=laThuMuc||/\.(html|css|js|svg|png|jpg|jpeg|webp|mp4|mp3|woff2|ttf|ico|json|xml|txt)$/i.test(route);
  if(!okExt){res.writeHead(404);res.end('Not found');return;}
- if(/(?:^|[\\/])(?:backups|qa|\.env|prepare-eleven\.cjs|probe\.cjs|assets\.cjs)(?:[\\/]|$)/.test(file)){res.writeHead(404);res.end();return;}
- fs.stat(file,(err,stat)=>{if(err||!stat.isFile()){res.writeHead(404);res.end('Not found');return;}
+ if(/(?:^|[\\/])(?:backups|qa|\.env|prepare-eleven\.cjs|probe\.cjs|assets\.cjs|server\.js|package(?:-lock)?\.json|\.git)(?:[\\/]|$)/.test(file)){res.writeHead(404);res.end('Not found');return;}
+ fs.stat(file,(err,stat)=>{
+  // Thu muc co index.html (vd /thuong-hieu/) phai phuc vu file do, khong 404.
+  if(!err&&stat.isDirectory()){
+    const idx=path.join(file,'index.html');
+    return fs.stat(idx,(e2,s2)=>{if(e2||!s2.isFile()){res.writeHead(404);res.end('Not found');return;}res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Content-Length',s2.size);if(req.method==='HEAD'){res.end();return;}fs.createReadStream(idx).pipe(res);});
+  }
+  if(err||!stat.isFile()){res.writeHead(404);res.end('Not found');return;}
  const type=MIME[path.extname(file)]||'application/octet-stream';res.setHeader('Content-Type',type);res.setHeader('Accept-Ranges','bytes');
  if(req.headers.range){const match=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range);if(!match){res.writeHead(416);res.end();return;}const start=Number(match[1]),end=match[2]?Math.min(Number(match[2]),stat.size-1):stat.size-1;if(start>=stat.size||end<start){res.setHeader('Content-Range','bytes */'+stat.size);res.writeHead(416);res.end();return;}res.setHeader('Content-Range',`bytes ${start}-${end}/${stat.size}`);res.setHeader('Content-Length',end-start+1);res.writeHead(206);fs.createReadStream(file,{start,end}).pipe(res);return;}
  res.setHeader('Content-Length',stat.size);res.setHeader('Cache-Control',route==='/index.html'?'no-cache':'public, max-age=3600');if(req.method==='HEAD'){res.end();return;}fs.createReadStream(file).pipe(res);

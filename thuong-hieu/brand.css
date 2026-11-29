@@ -1,0 +1,161 @@
+/* Trang thương hiệu — chỉ dùng cho /thuong-hieu/ */
+
+.bh-hero { padding-bottom: 8px; }
+
+.bh-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.bh-card {
+  margin: 0;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 14px;
+  text-align: center;
+}
+
+.bh-khung {
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-2);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  padding: 14px;
+}
+
+.bh-khung img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.bh-card figcaption b {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.bh-card figcaption small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+
+.bh-tai {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--brand);
+  text-decoration: none;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  padding: 6px 13px;
+}
+
+.bh-tai:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+.bh-mau-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+.bh-mau {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.bh-mau-o {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  flex: none;
+  border: 1px solid var(--line);
+}
+
+.bh-mau-chu b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.bh-mau-chu code {
+  display: block;
+  font-size: 12.5px;
+  color: var(--brand);
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.bh-mau-chu small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin-top: 1px;
+}
+
+.bh-font {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px 22px;
+}
+
+.bh-font p {
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.bh-font p:last-child { margin-bottom: 0; }
+
+.bh-font-mau {
+  font-family: var(--sans);
+  font-size: 19px;
+  letter-spacing: .01em;
+  color: var(--ink);
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.bh-luat {
+  margin: 0;
+  padding: 0 0 0 20px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.bh-luat li { margin-bottom: 7px; }
+
+@media (max-width: 640px) {
+  .bh-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .bh-khung { height: 96px; }
+}
+
+/* Ô màu. CSP `style-src 'self'` chặn thuộc tính style="background:...",
+   nên mỗi màu phải có class riêng thay vì đặt màu trong HTML. */
+.bh-mau-o.bh-mau--midnight { background: #172033; }
+.bh-mau-o.bh-mau--midnight-deep { background: #0e1420; }
+.bh-mau-o.bh-mau--aqua { background: #38C7D9; }
+.bh-mau-o.bh-mau--coral { background: #E54863; }
+.bh-mau-o.bh-mau--white { background: #FFFFFF; }
+.bh-mau-o.bh-mau--cloud { background: #eef3f8; }
