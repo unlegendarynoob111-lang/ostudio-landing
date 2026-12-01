@@ -1,0 +1,195 @@
+/* ============================================================
+   Cá tính riêng cho từng app trên hub
+   ------------------------------------------------------------
+   Trước đây mọi thẻ dùng chung một khuôn: cùng font Manrope, cùng
+   bo 20px, cùng hiệu ứng nhấc lên. Tám thẻ trông như tám bản sao.
+
+   Ba "giọng" dưới đây bám theo việc mà app làm, không phải theo màu
+   logo — vì bốn app (Thread Comment, OSub, ODance, OBuff) đều có
+   logo xanh lá, đổi màu đơn thuần sẽ ra bốn thẻ gần giống nhau.
+   Màu chỉ dùng làm ĐIỂM NHẤN, giữ cho cả trang vẫn là một nhà.
+
+   .tinh-cong-cu  — app phải chính xác: chữ thẳng, viền mảnh, số đo.
+   .tinh-sang-tao — app làm nội dung: bo mềm, chữ thoáng, bay nhẹ.
+   .tinh-van-hanh — app chạy nền/kênh: dày, đậm, chắc, như bảng điều khiển.
+   ============================================================ */
+
+/* ---------- Font: mỗi giọng một bộ chữ ---------- */
+.tinh-cong-cu,
+.tinh-van-hanh {
+  --font-app: "Inter", system-ui, sans-serif;
+}
+.tinh-sang-tao {
+  --font-app: "Be Vietnam Pro", "Manrope", system-ui, sans-serif;
+}
+
+.tinh-cong-cu .tile-name,
+.tinh-sang-tao .tile-name,
+.tinh-van-hanh .tile-name {
+  font-family: var(--font-app);
+}
+
+/* ---------- CÔNG CỤ: thẳng, mảnh, chính xác ---------- */
+.tinh-cong-cu {
+  border-radius: 8px;              /* góc vuông vắn, không bo mềm */
+  border-left: 3px solid var(--app-mau, var(--brand));
+  padding: 22px 24px;
+}
+.tinh-cong-cu .tile-name {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+/* Nhãn như số hiệu công cụ: chữ đều, in hoa nhẹ, có khoảng cách */
+.tinh-cong-cu .tag {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  /* Chữ hoa + mono rộng hơn hẳn: phải cho nhãn giãn theo nội dung và cấm
+     xuống dòng, nếu không "DỰNG VIDEO" bị ép và các ký tự đè lên nhau. */
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--app-mau, var(--brand)) 10%, white);
+  color: color-mix(in srgb, var(--app-mau, var(--brand)) 80%, black);
+  border: 1px solid color-mix(in srgb, var(--app-mau, var(--brand)) 22%, white);
+}
+/* Đường kẻ dưới tên như thước đo */
+.tinh-cong-cu .tile-name::after {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 2px;
+  margin-top: 7px;
+  background: var(--app-mau, var(--brand));
+  opacity: 0.55;
+}
+.tinh-cong-cu .chip-logo {
+  border-radius: 6px;              /* icon cũng vuông vắn theo */
+  border-color: color-mix(in srgb, var(--app-mau, var(--brand)) 20%, white);
+}
+/* Chuyển động: trượt ngang, dứt khoát — như thanh trượt */
+.tinh-cong-cu:hover {
+  transform: translateX(4px);
+  border-color: color-mix(in srgb, var(--app-mau, var(--brand)) 45%, white);
+}
+.tinh-cong-cu .tile-go {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- SÁNG TẠO: mềm, thoáng, bay ---------- */
+.tinh-sang-tao {
+  border-radius: 28px;             /* bo lớn, mềm */
+  padding: 26px;
+  background:
+    radial-gradient(120% 90% at 100% 0%,
+      color-mix(in srgb, var(--app-mau, var(--brand)) 12%, white) 0%,
+      var(--white) 62%);
+}
+.tinh-sang-tao .tile-name {
+  font-size: 21px;
+  font-weight: 600;                /* nhẹ hơn, không gắt */
+  letter-spacing: -0.1px;
+}
+.tinh-sang-tao .tag {
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--app-mau, var(--brand)) 14%, white);
+  color: color-mix(in srgb, var(--app-mau, var(--brand)) 78%, black);
+  font-weight: 600;
+}
+.tinh-sang-tao .chip-logo {
+  border-radius: 999px;            /* icon tròn */
+  background: white;
+}
+.tinh-sang-tao .tile-desc {
+  line-height: 1.75;               /* thoáng hơn cho dễ đọc */
+}
+/* Chuyển động: nổi lên và phóng rất nhẹ */
+.tinh-sang-tao:hover {
+  transform: translateY(-6px) scale(1.008);
+  box-shadow: 0 22px 44px -24px color-mix(in srgb, var(--app-mau, var(--brand)) 55%, transparent);
+}
+
+/* ---------- VẬN HÀNH: dày, chắc, như bảng điều khiển ---------- */
+.tinh-van-hanh {
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--app-mau, var(--brand)) 18%, var(--line));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.tinh-van-hanh .tile-name {
+  font-size: 17.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+/* Nhãn kiểu trạng thái: chữ đều, có chấm màu như đèn báo */
+.tinh-van-hanh .tag {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--app-mau, var(--brand)) 8%, #f7f6fa);
+  color: color-mix(in srgb, var(--app-mau, var(--brand)) 70%, black);
+}
+.tinh-van-hanh .tag::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--app-mau, var(--brand));
+  vertical-align: middle;
+}
+.tinh-van-hanh .chip-logo {
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(23, 32, 51, 0.08);
+}
+/* Chuyển động: nhấn xuống như bấm công tắc */
+.tinh-van-hanh:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--app-mau, var(--brand)) 40%, var(--line));
+}
+
+/* ---------- Màu nhấn lấy từ chính logo từng app ----------
+   Đo bằng cách giải nén PNG/SVG trong brand/ và lấy màu đặc phủ
+   nhiều nhất. App có logo trung tính (midnight) dùng màu phụ.
+   Không dùng các mã này làm nền: chỉ viền, nhãn, đường kẻ. */
+.app-thread  { --app-mau: #93e05c; }
+.app-oedit   { --app-mau: #3fb0f6; }
+.app-odance  { --app-mau: #22c55e; }
+.app-osub    { --app-mau: #67e740; }
+.app-oveo3   { --app-mau: #6d3bd6; }  /* logo midnight → tím điện ảnh */
+.app-muse    { --app-mau: #57e37b; }  /* cùng tông xanh của shop Muse */
+.app-voxeer  { --app-mau: #f47fa3; }  /* logo midnight → hồng giọng nói */
+.app-ozalo   { --app-mau: #2aa653; }  /* logo midnight → xanh Zalo */
+.app-obuff   { --app-mau: #7ce05a; }
+.app-opost   { --app-mau: #e54863; }  /* logo midnight → đỏ PPost */
+.app-ovoice  { --app-mau: #60a5fa; }
+.app-opiano  { --app-mau: #8900ff; }
+
+/* Tôn trọng người tắt chuyển động */
+@media (prefers-reduced-motion: reduce) {
+  .tinh-cong-cu:hover,
+  .tinh-sang-tao:hover,
+  .tinh-van-hanh:hover { transform: none; }
+}
+
+/* Màn hẹp: bỏ khác biệt bo góc để không rối, giữ font và màu */
+@media (max-width: 780px) {
+  .tinh-cong-cu,
+  .tinh-sang-tao,
+  .tinh-van-hanh { border-radius: 16px; }
+}

@@ -1,0 +1,23 @@
+# Cloudflare Pages: header bao mat giong server.js cu, va MIME cho font/ico.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://analytics.tiktok.com https://connect.facebook.net; style-src 'self'; img-src 'self' data: https://www.facebook.com; media-src 'self'; connect-src 'self' https://analytics.tiktok.com https://www.facebook.com; frame-ancestors 'none'
+
+# HTML khong cache lau: sua noi dung la thay ngay.
+/index.html
+  Cache-Control: no-cache
+
+/*.html
+  Cache-Control: no-cache
+
+# Tai nguyen tinh co version qua ten (logo, font) giu lau.
+/brand/*
+  Cache-Control: public, max-age=86400
+
+/fonts/*
+  Cache-Control: public, max-age=604800
+
+/img/*
+  Cache-Control: public, max-age=86400

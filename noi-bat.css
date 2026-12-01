@@ -1,0 +1,162 @@
+/* ============================================================
+   Nổi bật thẻ sản phẩm
+   ------------------------------------------------------------
+   Trước đây 10 thẻ phẳng như nhau: không thẻ nào dẫn mắt, mắt
+   không biết bắt đầu từ đâu. Nổi bật không có nghĩa là tô màu
+   mè — nghĩa là tạo THỨ BẬC: thẻ chủ lực to và đậm hơn, thẻ phụ
+   nhẹ hơn, và mỗi thẻ có một điểm neo màu lấy từ logo của chính nó.
+
+   Bốn thứ làm nên thứ bậc, đều đọc bằng mắt chứ không phải đoán:
+     1. Logo to hơn ở thẻ chủ lực (56px vs 46px)
+     2. Viền + quầng sáng màu app, đậm dần theo mức chủ lực
+     3. Số thứ tự mờ ở góc, cho lưới có nhịp đọc
+     4. Mũi tên "Mở" trượt khi rê chuột, chỉ thẻ chủ lực mới có
+   ============================================================ */
+
+/* ---------- 1. Neo màu: quầng sáng nhẹ theo logo ---------- */
+.tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Quầng sáng màu app ở góc trên phải — rất nhẹ, chỉ để thẻ "có sức sống"
+     thay vì một khối trắng phẳng. Không dùng làm nền: chữ vẫn trên nền sáng. */
+  background-image:
+    radial-gradient(120% 90% at 100% 0%,
+      color-mix(in srgb, var(--app-mau, var(--brand)) 9%, transparent) 0%,
+      transparent 58%);
+}
+.tinh-cong-cu.tile {
+  background-color: #fff;
+}
+/* Thẻ sáng tạo đã có gradient riêng trong ca-tinh.css — giữ, chỉ thêm quầng */
+.tinh-sang-tao.tile {
+  background-image:
+    radial-gradient(120% 90% at 100% 0%,
+      color-mix(in srgb, var(--app-mau, var(--brand)) 16%, transparent) 0%,
+      transparent 60%),
+    linear-gradient(160deg, #fff 0%, color-mix(in srgb, var(--app-mau, var(--brand)) 5%, #fff) 100%);
+}
+
+/* ---------- 2. Số thứ tự mờ: cho lưới có nhịp ---------- */
+.tile::before {
+  content: attr(data-so);
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--app-mau, var(--brand)) 55%, white);
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------- 3. Thẻ CHỦ LỰC: to hơn, đậm hơn ---------- */
+/* Dùng cho 4 thẻ t-3 đầu lưới — đây là những sản phẩm muốn khách thấy trước. */
+.tile.t-3 {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 14px 34px -22px color-mix(in srgb, var(--app-mau, var(--brand)) 70%, transparent);
+  border-color: color-mix(in srgb, var(--app-mau, var(--brand)) 26%, var(--line));
+}
+.tile.t-3 .chip-logo {
+  width: 56px;
+  height: 56px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--app-mau, var(--brand)) 80%, transparent);
+}
+.tile.t-3 .chip-logo img { border-radius: 9px; }
+.tile.t-3 .tile-name {
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+.tile.t-3 .tile-desc {
+  font-size: 15px;
+  color: var(--ink-3);
+  max-width: 46ch;
+}
+/* Thẻ chủ lực có vạch màu đậm hơn ở đáy tên */
+.tile.t-3 .tile-name::after {
+  width: 34px;
+  height: 3px;
+  opacity: 0.7;
+}
+
+/* ---------- 4. Thẻ phụ: nhẹ hơn, không cạnh tranh ---------- */
+.tile.t-2 {
+  border-color: color-mix(in srgb, var(--app-mau, var(--brand)) 16%, var(--line));
+}
+.tile.t-2 .tile-name {
+  font-size: 18px;
+}
+.tile.t-2 .tile-desc {
+  font-size: 14px;
+  line-height: 1.55;
+}
+/* Thẻ phụ: nền hơi ngả màu app, đủ để không phải khối trắng chết */
+.tinh-cong-cu.t-2.tile {
+  background-color: #fff;
+}
+.tinh-van-hanh.tile {
+  background-color: color-mix(in srgb, var(--app-mau, var(--brand)) 3%, #fff);
+}
+
+/* ---------- 5. Mũi tên "Mở": thẻ chủ lực có, và trượt khi rê ---------- */
+.tile .tile-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 10px;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--app-mau, var(--brand)) 82%, black);
+}
+.tile .tile-go i {
+  font-style: normal;
+  transition: transform 0.18s ease;
+}
+.tile:hover .tile-go i { transform: translateX(4px); }
+.tile.t-2 .tile-go {
+  font-size: 12.5px;
+  padding-top: 8px;
+}
+.tile.t-3 .tile-go { font-size: 14px; }
+
+/* ---------- 6. Hover: dâng lên + quầng màu app ---------- */
+.tile:hover {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 22px 44px -26px color-mix(in srgb, var(--app-mau, var(--brand)) 85%, transparent);
+}
+.tile.t-2:hover { transform: translateY(-4px); }
+
+/* ---------- 7. Nhãn: đọc được, không lấn ---------- */
+.tile .tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-mau, var(--brand)) 12%, white);
+  color: color-mix(in srgb, var(--app-mau, var(--brand)) 76%, black);
+  border: 1px solid color-mix(in srgb, var(--app-mau, var(--brand)) 24%, white);
+  white-space: nowrap;
+}
+
+/* ---------- 8. Màn hẹp: bỏ khác biệt cỡ, giữ màu ---------- */
+@media (max-width: 780px) {
+  .tile.t-3 .chip-logo { width: 48px; height: 48px; padding: 7px; }
+  .tile.t-3 .tile-name { font-size: 20px; }
+  .tile.t-3 .tile-desc { font-size: 14.5px; }
+  .tile::before { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile:hover .tile-go i { transform: none; }
+  .tile.t-2:hover { transform: none; }
+}
