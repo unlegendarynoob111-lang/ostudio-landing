@@ -1,2 +1,5 @@
 ﻿node_modules
 landing-events.sqlite3
+
+# Ban build tinh cho Cloudflare Pages — sinh ra tu source, khong commit
+_pages/
