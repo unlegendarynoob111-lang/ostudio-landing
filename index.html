@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/styles.css?v=9">
 <link rel="stylesheet" href="/ca-tinh.css?v=1">
 <link rel="stylesheet" href="/noi-bat.css?v=1">
+<link rel="stylesheet" href="/hero-orbit.css?v=h7">
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua đến nội dung</a>
@@ -43,25 +44,177 @@
 
 <main id="main">
 
-  <section class="hero">
-    <div class="orb" aria-hidden="true"></div>
-    <div class="wrap hero-in">
-      <span class="pill">10 CÔNG CỤ · MỘT HỆ SINH THÁI</span>
-      <h1>
-        <span class="grad">Bộ công cụ AI</span><br>
-        cho người làm nội dung
-      </h1>
-      <p class="lead">Dựng video, tạo clip từ ảnh, làm phụ đề, lồng tiếng, đọc văn bản và vận hành kênh. Mỗi công cụ làm một việc thật tốt — chọn theo việc bạn đang làm.</p>
-      <div class="hero-cta">
-        <a class="btn btn-soft btn-lg" href="#cong-cu">Xem 10 công cụ</a>
-        <a class="btn btn-grad btn-lg" href="#cach-dung">Cách chọn công cụ <i aria-hidden="true">→</i></a>
-      </div>
-      <ul class="hero-tags">
-        <li>Không cần cài đặt</li>
-        <li>Dùng chung tài khoản Google</li>
-        <li>Không phí duy trì</li>
-      </ul>
+  <section class="orbit" id="orbit">
+    <div class="orbit-sky" aria-hidden="true"></div>
+
+    <div class="orbit-head">
+      <span class="orbit-pill">10 công cụ · một hệ sinh thái</span>
+      <h1><span class="orbit-grad">Bộ công cụ AI</span><br>cho người làm nội dung</h1>
+      <p class="orbit-lead">Dựng video, tạo clip từ ảnh, làm phụ đề, lồng tiếng, đọc văn bản và vận hành kênh. Mỗi công cụ làm một việc thật tốt — chọn theo việc bạn đang làm.</p>
     </div>
+
+    <div class="orbit-stage" role="group" aria-label="Mười công cụ OStudio xếp trên hai vành quanh hành tinh ostudio">
+      <div class="orbit-plane">
+        <svg class="orbit-rings orbit-rings--back" viewBox="0 0 1000 690" aria-hidden="true" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="orbitGradOuter" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#a855f7" stop-opacity="0"/>
+              <stop offset=".22" stop-color="#a855f7" stop-opacity=".5"/>
+              <stop offset=".5" stop-color="#5e1fb7" stop-opacity=".7"/>
+              <stop offset=".78" stop-color="#a855f7" stop-opacity=".5"/>
+              <stop offset="1" stop-color="#a855f7" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="orbitGradInner" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff21cf" stop-opacity="0"/>
+              <stop offset=".25" stop-color="#ff21cf" stop-opacity=".42"/>
+              <stop offset=".5" stop-color="#5e1fb7" stop-opacity=".55"/>
+              <stop offset=".75" stop-color="#ff21cf" stop-opacity=".42"/>
+              <stop offset="1" stop-color="#ff21cf" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <ellipse class="orbit-ring-dust" cx="500" cy="345" rx="462" ry="278"/>
+          <ellipse class="orbit-ring-line orbit-ring-line--outer" cx="500" cy="345" rx="450" ry="270"/>
+          <ellipse class="orbit-ring-line orbit-ring-line--inner" cx="500" cy="345" rx="275" ry="165"/>
+        </svg>
+
+        <div class="orbit-planet">
+          <span class="orbit-grain" aria-hidden="true"></span>
+          <span class="orbit-word">ostudio</span>
+        </div>
+
+        <div class="orbit-apps">
+        <a class="orbit-app" href="https://ov.ostudio.io.vn/oedit/" target="_blank" rel="noopener"
+           aria-label="OEdit - Dung video, mở trong tab mới"
+           data-rx="0.5500" data-ry="0.4783" data-goc="0"
+           data-chu-ky="40000" data-chieu="1"
+           data-ten="OEdit" data-tag="Dung video" data-mo="Thả clip vào timeline, gõ lệnh bằng tiếng Việt. Cắt ậm ừ, lên phụ đề, ghép nhạc, xuất dọc." data-glow="cam" data-thu="0">
+          <span class="orbit-app__inner">
+            <span class="orbit-app__badge"><img src="/brand/oedit.png" alt="" width="32" height="32" loading="eager" decoding="async"></span>
+            <span class="orbit-app__name">OEdit</span>
+          </span>
+        </a>
+        <a class="orbit-app" href="https://tool.ostudio.io.vn/" target="_blank" rel="noopener"
+           aria-label="OVeo3 - Video AI, mở trong tab mới"
+           data-rx="0.5500" data-ry="0.4783" data-goc="90"
+           data-chu-ky="40000" data-chieu="1"
+           data-ten="OVeo3" data-tag="Video AI" data-mo="Văn bản hoặc ảnh thành video hàng loạt." data-glow="tim" data-thu="1">
+          <span class="orbit-app__inner">
+            <span class="orbit-app__badge"><img src="/brand/oveo3.svg" alt="" width="32" height="32" loading="eager" decoding="async"></span>
+            <span class="orbit-app__name">OVeo3</span>
+          </span>
+        </a>
+        <a class="orbit-app" href="https://sub.ostudio.io.vn/" target="_blank" rel="noopener"
+           aria-label="Osub - Phụ đề, mở trong tab mới"
+           data-rx="0.5500" data-ry="0.4783" data-goc="180"
+           data-chu-ky="40000" data-chieu="1"
+           data-ten="Osub" data-tag="Phụ đề" data-mo="Bóc phụ đề, dịch và lồng tiếng cho video có sẵn." data-glow="xanh-la" data-thu="2">
+          <span class="orbit-app__inner">
+            <span class="orbit-app__badge"><img src="/brand/osub-256.png" alt="" width="32" height="32" loading="eager" decoding="async"></span>
+            <span class="orbit-app__name">Osub</span>
+          </span>
+        </a>
+        <a class="orbit-app" href="https://tts.ostudio.io.vn/" target="_blank" rel="noopener"
+           aria-label="Voxeer - Giọng đọc, mở trong tab mới"
+           data-rx="0.5500" data-ry="0.4783" data-goc="270"
+           data-chu-ky="40000" data-chieu="1"
+           data-ten="Voxeer" data-tag="Giọng đọc" data-mo="Văn bản thành giọng đọc tiếng Việt, trả theo ký tự." data-glow="hong" data-thu="3">
+          <span class="orbit-app__inner">
+            <span class="orbit-app__badge"><img src="/brand/voxeer.svg" alt="" width="32" height="32" loading="eager" decoding="async"></span>
+            <span class="orbit-app__name">Voxeer</span>
+          </span>
+        </a>
+        <a class="orbit-app" href="https://thread.ostudio.io.vn/" target="_blank" rel="noopener"
+           aria-label="OVideo Thread Comment - Bình luận Threads, mở trong tab mới"
+           data-rx="0.9000" data-ry="0.7826" data-goc="30"
+           data-chu-ky="60000" data-chieu="-1"
+           data-ten="OVideo Thread Comment" data-tag="Bình luận Threads" data-mo="Nuôi nick, tự động bình luận và trả lời trên Threads theo kịch bản." data-glow="tim" data-thu="4">
+          <span class="orbit-app__inner">
+            <span class="orbit-app__badge"><img src="/brand/ovideo-thread.png" alt="" width="32" height="32" loading="eager" decoding="async"></span>
+            <span class="orbit-app__name">OVideo Thread Comment</span>
+          </span>
+        </a>
+        <a class="orbit-app" href="https://muse.ostudio.io.vn/" target="_blank" rel="noopener"
+           aria-label="OVideo Muse - Miễn phí, mở trong tab mới"
+           data-rx="0.9000" data-ry="0.7826" data-goc="90"
+           data-chu-ky="60000" data-chieu="-1"
+           data-ten="OVideo Muse" data-tag="Miễn phí" data-mo="Mỗi tài khoản Muse.ai một Chrome riêng, chạy ảnh và video hàng loạt." data-glow="luc" data-thu="5">
+          <span class="orbit-app__inner">
+            <span class="orbit-app__badge"><img src="/brand/muse.png" alt="" width="32" height="32" loading="eager" decoding="async"></span>
+            <span class="orbit-app__name">OVideo Muse</span>
+          </span>
+        </a>
+        <a class="orbit-app" href="https://dance.io.vn/" target="_blank" rel="noopener"
+           aria-label="ODance - Clip nhảy, mở trong tab mới"
+           data-rx="0.9000" data-ry="0.7826" data-goc="150"
+           data-chu-ky="60000" data-chieu="-1"
+           data-ten="ODance" data-tag="Clip nhảy" data-mo="Ảnh nhân vật + video mẫu thành clip nhảy." data-glow="hong" data-thu="6">
+          <span class="orbit-app__inner">
+            <span class="orbit-app__badge"><img src="/brand/odance.svg" alt="" width="32" height="32" loading="eager" decoding="async"></span>
+            <span class="orbit-app__name">ODance</span>
+          </span>
+        </a>
+        <a class="orbit-app" href="https://zalo.ostudio.io.vn/" target="_blank" rel="noopener"
+           aria-label="Ozalo - Zalo, mở trong tab mới"
+           data-rx="0.9000" data-ry="0.7826" data-goc="210"
+           data-chu-ky="60000" data-chieu="-1"
+           data-ten="Ozalo" data-tag="Zalo" data-mo="Quản nhiều tài khoản Zalo, gửi tin có kiểm soát." data-glow="xanh-duong" data-thu="7">
+          <span class="orbit-app__inner">
+            <span class="orbit-app__badge"><img src="/brand/ozalo.svg" alt="" width="32" height="32" loading="eager" decoding="async"></span>
+            <span class="orbit-app__name">Ozalo</span>
+          </span>
+        </a>
+        <a class="orbit-app" href="https://opost.ostudio.io.vn/" target="_blank" rel="noopener"
+           aria-label="OPost - Đăng bài, mở trong tab mới"
+           data-rx="0.9000" data-ry="0.7826" data-goc="270"
+           data-chu-ky="60000" data-chieu="-1"
+           data-ten="OPost" data-tag="Đăng bài" data-mo="Đăng bài và quản nội dung nhiều kênh trong một chỗ." data-glow="cam" data-thu="8">
+          <span class="orbit-app__inner">
+            <span class="orbit-app__badge"><img src="/brand/opost.svg" alt="" width="32" height="32" loading="eager" decoding="async"></span>
+            <span class="orbit-app__name">OPost</span>
+          </span>
+        </a>
+        <a class="orbit-app" href="https://sub24.ostudio.io.vn/" target="_blank" rel="noopener"
+           aria-label="OBuff - Tương tác, mở trong tab mới"
+           data-rx="0.9000" data-ry="0.7826" data-goc="330"
+           data-chu-ky="60000" data-chieu="-1"
+           data-ten="OBuff" data-tag="Tương tác" data-mo="Đặt tương tác mạng xã hội, giá công khai." data-glow="tim-nhat" data-thu="9">
+          <span class="orbit-app__inner">
+            <span class="orbit-app__badge"><img src="/brand/obuff.svg" alt="" width="32" height="32" loading="eager" decoding="async"></span>
+            <span class="orbit-app__name">OBuff</span>
+          </span>
+        </a>
+        </div>
+
+        <svg class="orbit-rings orbit-rings--front" viewBox="0 0 1000 690" aria-hidden="true" preserveAspectRatio="none">
+          
+          <ellipse class="orbit-ring-line orbit-ring-line--outer orbit-ring-line--f" cx="500" cy="345" rx="450" ry="270"/>
+          <ellipse class="orbit-ring-line orbit-ring-line--inner orbit-ring-line--f" cx="500" cy="345" rx="275" ry="165"/>
+        </svg>
+
+        <div class="orbit-card" aria-live="polite" data-hien="0"></div>
+      </div>
+    </div>
+
+    <div class="orbit-cta">
+      <a class="btn btn-soft btn-lg" href="#cong-cu">Xem 10 công cụ</a>
+      <a class="btn btn-grad btn-lg" href="#cach-dung">Cách chọn công cụ <i aria-hidden="true">→</i></a>
+    </div>
+
+    <details class="orbit-seo">
+      <summary>Danh sách 10 công cụ</summary>
+      <ul>
+        <li><a href="https://ov.ostudio.io.vn/oedit/" target="_blank" rel="noopener"><img src="/brand/oedit.png" alt="" width="20" height="20" loading="lazy">OEdit<small>Dung video</small></a></li>
+        <li><a href="https://tool.ostudio.io.vn/" target="_blank" rel="noopener"><img src="/brand/oveo3.svg" alt="" width="20" height="20" loading="lazy">OVeo3<small>Video AI</small></a></li>
+        <li><a href="https://sub.ostudio.io.vn/" target="_blank" rel="noopener"><img src="/brand/osub-256.png" alt="" width="20" height="20" loading="lazy">Osub<small>Phụ đề</small></a></li>
+        <li><a href="https://tts.ostudio.io.vn/" target="_blank" rel="noopener"><img src="/brand/voxeer.svg" alt="" width="20" height="20" loading="lazy">Voxeer<small>Giọng đọc</small></a></li>
+        <li><a href="https://thread.ostudio.io.vn/" target="_blank" rel="noopener"><img src="/brand/ovideo-thread.png" alt="" width="20" height="20" loading="lazy">OVideo Thread Comment<small>Bình luận Threads</small></a></li>
+        <li><a href="https://muse.ostudio.io.vn/" target="_blank" rel="noopener"><img src="/brand/muse.png" alt="" width="20" height="20" loading="lazy">OVideo Muse<small>Miễn phí</small></a></li>
+        <li><a href="https://dance.io.vn/" target="_blank" rel="noopener"><img src="/brand/odance.svg" alt="" width="20" height="20" loading="lazy">ODance<small>Clip nhảy</small></a></li>
+        <li><a href="https://zalo.ostudio.io.vn/" target="_blank" rel="noopener"><img src="/brand/ozalo.svg" alt="" width="20" height="20" loading="lazy">Ozalo<small>Zalo</small></a></li>
+        <li><a href="https://opost.ostudio.io.vn/" target="_blank" rel="noopener"><img src="/brand/opost.svg" alt="" width="20" height="20" loading="lazy">OPost<small>Đăng bài</small></a></li>
+        <li><a href="https://sub24.ostudio.io.vn/" target="_blank" rel="noopener"><img src="/brand/obuff.svg" alt="" width="20" height="20" loading="lazy">OBuff<small>Tương tác</small></a></li>
+      </ul>
+    </details>
   </section>
 
   <section class="wrap sect" id="cong-cu">
@@ -248,5 +401,6 @@
   </div>
 </footer>
 
+<script src="/hero-orbit.js?v=h7" defer></script>
 </body>
 </html>
