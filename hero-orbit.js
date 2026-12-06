@@ -15,6 +15,14 @@
   if (!stage) return;
 
   const giam = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Cờ QA: ép quay kể cả khi hệ điều hành bật "giảm chuyển động". Dùng để kiểm
+  // chứng chuyển động thật trong trình duyệt tự động (vốn luôn bật reduce).
+  // Người dùng thật không có cờ này trong URL.
+  const EP_QUAY = /(?:^|[?&])quay=1/.test(location.search);
+  const nenDungQuay = () => giam.matches && !EP_QUAY;
+  // Cờ QA cũng mở animation CSS cho hạt và nhịp thở (styles.css tắt chúng bằng
+  // `animation: none !important` khi giảm chuyển động).
+  if (EP_QUAY) document.documentElement.classList.add('orbit-ep-quay');
   const appsWrap = stage.querySelector('.orbit-apps');
   const card = stage.querySelector('.orbit-card');
   const planet = stage.querySelector('.orbit-planet');
@@ -96,7 +104,7 @@
       const a = apps[k];
 
       // Quay: dθ = dt / chuKy · 2π · chiều · damping
-      if (!giam.matches) {
+      if (!nenDungQuay()) {
         a.goc += (dt / a.chuKy) * Math.PI * 2 * a.chieu * damping;
       }
       const g = a.goc0 + a.goc + a.lech;
@@ -105,7 +113,7 @@
 
       // Tiến trình bay vào: 60ms mỗi app, kéo dài 900ms, ease-out cubic.
       const tre = 60 * k + 80;
-      const bay = giam.matches ? 1 : Math.max(0, Math.min(1, (now - lucBatDau - tre) / 900));
+      const bay = nenDungQuay() ? 1 : Math.max(0, Math.min(1, (now - lucBatDau - tre) / 900));
       const ease = 1 - Math.pow(1 - bay, 3);
 
       const x = cos * nuaW * a.rx * ease;
@@ -208,6 +216,8 @@
     if (!card) return;
     dangHover = a;
     dampingDich = 0;
+    // Đánh dấu app đang chọn để CSS làm nó nổi hơn phần còn lại.
+    for (const x of apps) x.el.classList.toggle('orbit-app--chon', x === a);
     const ten = a.el.dataset.ten || '';
     const tag = a.el.dataset.tag || '';
     const mo = a.el.dataset.mo || '';
@@ -228,6 +238,7 @@
     dangHover = null;
     dampingDich = 1;
     if (card) card.dataset.hien = '0';
+    for (const x of apps) x.el.classList.remove('orbit-app--chon');
   }
 
   for (const a of apps) {
@@ -280,6 +291,71 @@
       }
     }, 1000 / 30);
   }
+
+  // ── Sinh sao nền ────────────────────────────────────────────────────────
+  // Chấm sáng nhỏ trôi chậm + lấp lánh lệch nhịp. Số lượng theo diện tích khung
+  // để mobile không phải vẽ 90 hạt vô ích.
+  (function sinhSao() {
+    const hop = stage.parentElement.querySelector('.orbit-sao');
+    if (!hop) return;
+    const r = stage.parentElement.getBoundingClientRect();
+    const soLuong = Math.max(26, Math.min(90, Math.round((r.width * r.height) / 11000)));
+    const manh = document.createDocumentFragment();
+    for (let i = 0; i < soLuong; i++) {
+      const b = document.createElement('b');
+      const co = (Math.random() * 1.8 + 1).toFixed(1);
+      b.style.setProperty('--s', co + 'px');
+      b.style.setProperty('--o', (0.35 + Math.random() * 0.55).toFixed(2));
+      b.style.setProperty('--tre', (Math.random() * 8).toFixed(2) + 's');
+      b.style.setProperty('--troi', (18 + Math.random() * 26).toFixed(0) + 's');
+      b.style.setProperty('--dx', ((Math.random() - 0.5) * 40).toFixed(0) + 'px');
+      b.style.setProperty('--dy', (-28 - Math.random() * 46).toFixed(0) + 'px');
+      b.style.left = (Math.random() * 100).toFixed(2) + '%';
+      b.style.top = (Math.random() * 100).toFixed(2) + '%';
+      manh.appendChild(b);
+    }
+    hop.appendChild(manh);
+  })();
+
+  // ── Sinh hạt vành đai ───────────────────────────────────────────────────
+  // Hạt nằm trên ellipse của vành ngoài, cả vòng quay chậm. Rất mờ — chỉ để
+  // vành có "chất" chứ không phải đường kẻ.
+  (function sinhHat() {
+    const hop = stage.parentElement.querySelector('.orbit-hut');
+    if (!hop) return;
+    const soLuong = window.matchMedia('(max-width: 760px)').matches ? 46 : 110;
+    const manh = document.createDocumentFragment();
+    for (let i = 0; i < soLuong; i++) {
+      const gocHat = (i / soLuong) * Math.PI * 2 + Math.random() * 0.05;
+      // Bán kính theo % của hộp .orbit-hut (khớp bán kính vành ngoài: 0.9 / 0.78)
+      const rx = 45 * (0.97 + Math.random() * 0.06);
+      const ry = 39 * (0.97 + Math.random() * 0.06);
+      const i2 = document.createElement('i');
+      i2.style.setProperty('--hx', (Math.cos(gocHat) * rx).toFixed(2) + 'px');
+      i2.style.setProperty('--hy', (Math.sin(gocHat) * ry).toFixed(2) + 'px');
+      i2.style.setProperty('--s', (1 + Math.random() * 1.6).toFixed(1) + 'px');
+      i2.style.setProperty('--o', (0.15 + Math.random() * 0.45).toFixed(2));
+      manh.appendChild(i2);
+    }
+    hop.appendChild(manh);
+  })();
+
+  // Đặt bán kính hạt theo px thật của khung, để ellipse hạt khớp vành vẽ.
+  function canHat() {
+    const hop = stage.parentElement.querySelector('.orbit-hut');
+    if (!hop) return;
+    const r = hop.getBoundingClientRect();
+    const rx = r.width * 0.45;
+    const ry = r.height * 0.39;
+    const ds = hop.querySelectorAll('i');
+    ds.forEach((el, i) => {
+      const gocHat = (i / ds.length) * Math.PI * 2;
+      el.style.setProperty('--hx', (Math.cos(gocHat) * rx * (0.97 + (i % 7) * 0.01)).toFixed(1) + 'px');
+      el.style.setProperty('--hy', (Math.sin(gocHat) * ry * (0.97 + (i % 5) * 0.012)).toFixed(1) + 'px');
+    });
+  }
+  canHat();
+  ro.observe(stage.parentElement);
 
   // ── Bắt đầu ─────────────────────────────────────────────────────────────
   doKichThuoc();

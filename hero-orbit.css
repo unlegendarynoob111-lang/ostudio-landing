@@ -50,7 +50,7 @@
   }
 }
 
-/* Sao nền: 3 lớp chấm nhỏ, mỗi lớp lấp lánh lệch nhịp. Rất nhẹ, không rối. */
+/* ---------- Sao nền: 3 lớp chấm nhỏ, mỗi lớp lấp lánh lệch nhịp. Rất nhẹ, không rối. */
 .orbit-sky {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
   opacity: .5;
@@ -67,6 +67,67 @@
 @keyframes orbit-twinkle {
   0%, 100% { opacity: .18; transform: scale(1); }
   50%      { opacity: .85; transform: scale(1.25); }
+}
+
+/* ---------- Sao bay (do JS sinh): trôi chậm, lấp lánh, vài hạt rơi ---------- */
+.orbit-sao {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  overflow: hidden;
+}
+.orbit-sao b {
+  position: absolute;
+  width: var(--s, 2px); height: var(--s, 2px);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o, .8);
+  box-shadow: 0 0 6px rgba(255, 255, 255, .65);
+  animation:
+    orbit-sao-hien 3.2s ease-in-out infinite,
+    orbit-sao-troi var(--troi, 30s) linear infinite;
+  /* Delay ÂM: sao bắt đầu ngay ở giữa chu kỳ, không phải chờ rồi mới hiện.
+     Với delay dương, sao nằm vô hình suốt 8 giây đầu. */
+  animation-delay: calc(var(--tre, 0s) * -1), calc(var(--tre, 0s) * -1);
+}
+@keyframes orbit-sao-hien {
+  0%, 100% { opacity: 0; }
+  45%, 55% { opacity: var(--o, .8); }
+}
+@keyframes orbit-sao-troi {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(var(--dx, 0px), var(--dy, -34px), 0); }
+}
+@media (prefers-color-scheme: dark) {
+  .orbit-sao b { background: #e9dcff; box-shadow: 0 0 8px rgba(196, 166, 255, .7); }
+}
+
+/* ---------- Vòng hạt bụi: quay chậm ngược chiều vành ngoài ---------- */
+.orbit-hut {
+  position: absolute; left: 50%; top: 50%;
+  width: min(100%, 1000px);
+  aspect-ratio: 1.45 / 1;
+  transform: translate(-50%, -50%) rotate(-13.5deg);
+  pointer-events: none;
+  z-index: 1;
+}
+.orbit-hut i {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: var(--s, 2px); height: var(--s, 2px);
+  border-radius: 50%;
+  background: rgba(168, 85, 247, .5);
+  /* Mỗi hạt đặt trên ellipse theo góc riêng, rồi cả vòng quay bằng animation */
+  transform: translate(-50%, -50%) translate(var(--hx), var(--hy));
+  opacity: var(--o, .35);
+}
+.orbit-hut {
+  animation: orbit-hut-quay 180s linear infinite;
+}
+@keyframes orbit-hut-quay {
+  from { rotate: 0deg; }
+  to   { rotate: 360deg; }
+}
+@media (prefers-color-scheme: dark) {
+  .orbit-hut i { background: rgba(196, 166, 255, .55); }
 }
 
 /* ---------- Chữ dẫn, đặt TRÊN stage, không đè hành tinh ---------- */
@@ -222,6 +283,22 @@
   100% { transform: rotate(360deg); opacity: .22; }
 }
 
+/* Nhịp "thở": quầng sáng phập phồng rất nhẹ, như vật thể sống.
+   Cộng dồn với animation vào trang (orbit-planet-in) chứ không ghi đè nó. */
+.orbit-planet {
+  animation:
+    orbit-planet-in 1.3s cubic-bezier(.16, .84, .3, 1) both,
+    orbit-tho 7.5s ease-in-out 1.3s infinite;
+}
+@keyframes orbit-planet-in {
+  from { opacity: 0; filter: brightness(.35) saturate(.7); }
+  to   { opacity: 1; filter: brightness(1) saturate(1); }
+}
+@keyframes orbit-tho {
+  0%, 100% { filter: drop-shadow(0 0 60px rgba(168, 85, 247, .34)) brightness(1); }
+  50%      { filter: drop-shadow(0 0 96px rgba(180, 120, 255, .55)) brightness(1.06); }
+}
+
 /* Hạt noise mịn: phủ lên cầu để bề mặt không phẳng lì. */
 .orbit-grain {
   position: absolute; inset: 0;
@@ -333,6 +410,24 @@
   display: flex; flex-direction: column; align-items: center; gap: 7px;
   transform: rotate(13.5deg);
   transition: transform .22s ease;
+  will-change: transform;
+}
+
+/* App đang được chọn: nổi hơn hẳn phần còn lại để mắt bám vào nó. */
+.orbit-app--chon .orbit-app__badge {
+  transform: scale(1.16);
+  border-color: var(--brand);
+  box-shadow: 0 14px 36px -8px rgba(94, 31, 183, .5), 0 0 0 2px rgba(94, 31, 183, .3);
+}
+.orbit-app--chon .orbit-app__badge::before { opacity: 1; }
+/* Khi có app đang chọn, các app khác lùi lại — nhưng vẫn đủ rõ để không
+   trông như trang bị lỗi tải. */
+.orbit-apps:has(.orbit-app--chon) .orbit-app:not(.orbit-app--chon) { opacity: calc(var(--o, 1) * .62); }
+@media (prefers-color-scheme: dark) {
+  .orbit-app--chon .orbit-app__badge {
+    border-color: #c4a6ff;
+    box-shadow: 0 16px 40px -8px rgba(140, 70, 255, .65), 0 0 0 2px rgba(196, 166, 255, .35);
+  }
 }
 
 /* Quầng sáng sau badge */
@@ -433,23 +528,28 @@
 }
 
 /* ---------- Thẻ chi tiết khi hover/focus ---------- */
+/* Thẻ nằm NGOÀI .orbit-plane nên KHÔNG bị xoay theo vành — chữ luôn thẳng.
+   Toạ độ --cx/--cy do JS tính bằng px so với tâm stage. */
 .orbit-card {
   position: absolute;
   left: 50%; top: 50%;
-  transform: translate(-50%, -50%) translate(var(--cx, 0px), var(--cy, 0px));
-  width: 232px;
-  padding: 13px 14px 12px;
+  transform: translate(-50%, -50%) translate(var(--cx, 0px), var(--cy, 0px)) scale(.96);
+  width: 240px;
+  padding: 14px 15px 13px;
   border-radius: 13px;
   background: rgba(255, 255, 255, .97);
   border: 1px solid var(--line-2);
   box-shadow: 0 22px 60px -16px rgba(40, 10, 80, .42);
-  z-index: 20;
+  z-index: 30;
   pointer-events: none;
   opacity: 0;
-  transition: opacity .16s ease, transform .16s ease;
+  transition: opacity .18s ease, transform .18s cubic-bezier(.2, .9, .3, 1);
   text-align: left;
 }
-.orbit-card[data-hien="1"] { opacity: 1; }
+.orbit-card[data-hien="1"] {
+  opacity: 1;
+  transform: translate(-50%, -50%) translate(var(--cx, 0px), var(--cy, 0px)) scale(1);
+}
 @media (prefers-color-scheme: dark) {
   .orbit-card {
     background: rgba(24, 14, 38, .98);
@@ -533,19 +633,22 @@
 /* ---------- Hiệu ứng vào trang ----------
    Phần "app bay từ tâm ra" do JS làm (nhân bán kính theo tiến trình), vì CSS
    animation đặt transform sẽ đè lên transform mà JS cập nhật mỗi khung hình.
-   Ở đây chỉ lo phần hành tinh sáng dần — và chỉ đụng opacity/filter, không
-   đụng transform (transform của planet còn mang parallax). */
-.orbit-planet {
-  animation: orbit-planet-in 1.3s cubic-bezier(.16, .84, .3, 1) both;
-}
-@keyframes orbit-planet-in {
-  from { opacity: 0; filter: brightness(.35) saturate(.7); }
-  to   { opacity: 1; filter: brightness(1) saturate(1); }
-}
-
+   Ở đây chỉ lo phần hành tinh sáng dần — opacity/filter, không đụng transform
+   (transform của planet còn mang parallax). */
 @media (prefers-reduced-motion: reduce) {
   .orbit-planet { animation: none; }
 }
+/* Cờ QA: ?quay=1 → <html class="orbit-ep-quay">. Bật lại animation bị
+   `animation: none !important` của styles.css tắt, để kiểm chứng chuyển động
+   trong trình duyệt tự động. Người dùng thật không có class này. */
+html.orbit-ep-quay .orbit-hut { animation: orbit-hut-quay 180s linear infinite !important; }
+html.orbit-ep-quay .orbit-sao b {
+  animation:
+    orbit-sao-hien 3.2s ease-in-out infinite,
+    orbit-sao-troi var(--troi, 30s) linear infinite !important;
+  animation-delay: calc(var(--tre, 0s) * -1), calc(var(--tre, 0s) * -1) !important;
+}
+html.orbit-ep-quay .orbit-planet { animation: orbit-tho 7.5s ease-in-out infinite !important; }
 
 /* Dải cam kết cũ không còn dùng (hero đã có meta riêng). Giữ nguyên tệp cho
    phần còn lại của trang. */

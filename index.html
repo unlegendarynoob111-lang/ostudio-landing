@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="/styles.css?v=9">
 <link rel="stylesheet" href="/ca-tinh.css?v=1">
 <link rel="stylesheet" href="/noi-bat.css?v=1">
-<link rel="stylesheet" href="/hero-orbit.css?v=h7">
+<link rel="stylesheet" href="/hero-orbit.css?v=h14">
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua đến nội dung</a>
@@ -46,6 +46,7 @@
 
   <section class="orbit" id="orbit">
     <div class="orbit-sky" aria-hidden="true"></div>
+    <div class="orbit-sao" aria-hidden="true"></div>
 
     <div class="orbit-head">
       <span class="orbit-pill">10 công cụ · một hệ sinh thái</span>
@@ -54,6 +55,9 @@
     </div>
 
     <div class="orbit-stage" role="group" aria-label="Mười công cụ OStudio xếp trên hai vành quanh hành tinh ostudio">
+      <!-- Vòng hạt bụi: rất mờ, quay chậm, nằm sau vành -->
+      <div class="orbit-hut" aria-hidden="true"></div>
+
       <div class="orbit-plane">
         <svg class="orbit-rings orbit-rings--back" viewBox="0 0 1000 690" aria-hidden="true" preserveAspectRatio="none">
           <defs>
@@ -191,8 +195,10 @@
           <ellipse class="orbit-ring-line orbit-ring-line--inner orbit-ring-line--f" cx="500" cy="345" rx="275" ry="165"/>
         </svg>
 
-        <div class="orbit-card" aria-live="polite" data-hien="0"></div>
       </div>
+
+      <!-- Thẻ chi tiết đặt NGOÀI .orbit-plane: nó không được xoay theo vành. -->
+      <div class="orbit-card" aria-live="polite" data-hien="0"></div>
     </div>
 
     <div class="orbit-cta">
@@ -401,6 +407,6 @@
   </div>
 </footer>
 
-<script src="/hero-orbit.js?v=h7" defer></script>
+<script src="/hero-orbit.js?v=h14" defer></script>
 </body>
 </html>
