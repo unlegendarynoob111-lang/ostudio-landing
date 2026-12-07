@@ -178,7 +178,6 @@
 .app-obuff   { --app-mau: #7ce05a; }
 .app-opost   { --app-mau: #e54863; }  /* logo midnight → đỏ PPost */
 .app-ovoice  { --app-mau: #60a5fa; }
-.app-opiano  { --app-mau: #8900ff; }
 
 /* Tôn trọng người tắt chuyển động */
 @media (prefers-reduced-motion: reduce) {
