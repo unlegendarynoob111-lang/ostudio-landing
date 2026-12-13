@@ -535,16 +535,11 @@ export function taoRouter(deps) {
     // Google, nên đổi email hiển thị vẫn thấy đơn cũ.
     if (p === '/api/khach/google/start' && req.method === 'GET') {
       if (!khachAuth?.bat) return guiJson(res, 404, { loi: 'Chưa bật đăng nhập Google.' });
-      const { url: u, state } = batDauGoogle(
-        {
-          google: {
-            clientId: cfg.google.khachClientId,
-            clientSecret: cfg.google.khachClientSecret,
-            redirectUri: cfg.google.khachRedirectUri,
-          },
-        },
-        { mien: cfg.mien },
-      );
+      // Dùng `khachAuth.google` — đã qua `cauHinhKhachGoogle`, tức đã fallback sang
+      // client của admin khi chưa khai client riêng. Đọc thẳng
+      // `cfg.google.khachClientId` sẽ ra chuỗi rỗng và URL mất `client_id`,
+      // Google trả `invalid_request` ngay ở bước đăng nhập.
+      const { url: u, state } = batDauGoogle({ google: khachAuth.google }, { mien: cfg.mien });
       return guiJson(res, 200, { ok: true, url: u }, {
         'Set-Cookie': taoSetCookie(khachAuth.TEN_FLOW, state, { maxAge: 600, secure: secureCookie }),
       });
@@ -558,16 +553,7 @@ export function taoRouter(deps) {
       }
       const code = String(url.searchParams.get('code') ?? '');
       if (!code) return guiHtml(res, 400, 'Google không trả mã đăng nhập. Thử lại.');
-      const kq = await doiCodeGoogle(
-        {
-          google: {
-            clientId: cfg.google.khachClientId,
-            clientSecret: cfg.google.khachClientSecret,
-            redirectUri: cfg.google.khachRedirectUri,
-          },
-        },
-        code,
-      );
+      const kq = await doiCodeGoogle({ google: khachAuth.google }, code);
       if (!kq.ok) return guiHtml(res, 400, `Đăng nhập không thành công: ${kq.loi}`);
 
       const phien = khachAuth.taoPhienKhach({ sub: kq.sub, email: kq.email });
