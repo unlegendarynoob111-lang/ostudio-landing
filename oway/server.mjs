@@ -35,7 +35,13 @@ const kho = taoKho({ thuMuc: thuMucDuLieu, soSerialDau: cfg.serialDau });
 const priv = docKhoaRieng(cfg.license.privateKey);
 const pubPem = cfg.license.publicKey || khoaCongKhaiTuRieng(priv);
 
-const nhaCungCap = taoNhaCungCap(cauHinhNhaCungCap(process.env));
+// Kết quả do nhà cung cấp trả về (file MP3/MP4) nằm NGOÀI thư mục mã nguồn: mã
+// nguồn bị thay mỗi lần deploy, còn file khách phải sống sót.
+const THU_MUC_KET_QUA = path.join(thuMucDuLieu, 'ket-qua');
+const nhaCungCap = taoNhaCungCap(cauHinhNhaCungCap(process.env), {
+  log: console,
+  thuMucKetQua: THU_MUC_KET_QUA,
+});
 
 const adminAuth = taoAdminAuth({
   secret: cfg.phienSecret,
@@ -139,6 +145,7 @@ const router = taoRouter({
   license: { priv, pub: pubPem },
   bamIp: (ip) => bamIp(ip, cfg.phienSecret),
   tpbank,
+  thuMucKetQua: THU_MUC_KET_QUA,
 });
 
 const server = cfg.tlsCert && cfg.tlsKey

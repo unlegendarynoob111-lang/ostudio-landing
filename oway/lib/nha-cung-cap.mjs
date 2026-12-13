@@ -20,6 +20,7 @@
 // nối. Đó là lý do `sanSang` được kiểm THEO TỪNG MÓN chứ không phải toàn cục.
 
 import crypto from 'node:crypto';
+import { cauHinhOvoice, taoOvoice } from './ovoice.mjs';
 
 const TIMEOUT_MAC_DINH = 15_000;
 
@@ -149,7 +150,7 @@ function taoHttp(cauHinh, timeout, log) {
   };
 }
 
-export function taoNhaCungCap(cfg, { log = console } = {}) {
+export function taoNhaCungCap(cfg, { log = console, thuMucKetQua } = {}) {
   // ── Mock: chạy được ngay, không cần gì. Dùng ở máy dev và để luyện luồng. ──
   if (cfg.cheDo === 'mock') {
     const viec = new Map();
@@ -183,36 +184,61 @@ export function taoNhaCungCap(cfg, { log = console } = {}) {
     bao[loai] = taoHttp(ch, cfg.timeout, log);
   }
 
+  // OVoice có hình dạng API riêng (không phải /jobs) nên dùng adapter riêng cho
+  // tts/video khi đã cấu hình. Nó THẮNG nhánh HTTP chung cho hai loại đó.
+  const ov = cauHinhOvoice(process.env);
+  const ovvoice = ov.bat && thuMucKetQua ? taoOvoice(ov, { log, thuMucKetQua }) : null;
+  if (ovvoice) log.log('[ncc] OVoice bật cho tts + video');
+
+  const loc = (mon) => {
+    const loai = loaiViecCua(mon);
+    if (ovvoice && (loai === 'tts' || loai === 'video')) return { loai, ncc: ovvoice, rieng: true };
+    return { loai, ncc: bao[loai], rieng: false };
+  };
+
   return {
     ten: 'that',
-    sanSang: Object.values(bao).some((x) => x.bat),
+    sanSang: Object.values(bao).some((x) => x.bat) || Boolean(ovvoice),
     /**
      * Món này có nhà cung cấp tự động chưa? Trả về `false` nghĩa là đơn phải
      * rơi về "chờ giao tay" — KHÔNG phải lỗi, mà là chưa nối.
      */
     sanSangCho(mon) {
-      const loai = loaiViecCua(mon);
-      const ncc = bao[loai];
+      const { ncc } = loc(mon);
       return Boolean(ncc?.bat);
     },
     async taoViec({ ma, mon, ghiChu, khach, soLuong }) {
-      const loai = loaiViecCua(mon);
-      const ncc = bao[loai];
+      const { loai, ncc, rieng } = loc(mon);
       if (!ncc?.bat) {
         // Thiếu nhà cung cấp cho nhóm này: báo rõ để tầng trên chuyển sang giao
         // tay, thay vì gọi vào một URL rỗng rồi nuốt lỗi.
         return { ok: false, loi: `chưa nối nhà cung cấp cho nhóm "${loai}"`, chuaNoi: true };
       }
+
+      // OVoice: TTS chạy xong ngay (trả file), video trả job id.
+      if (rieng) {
+        if (loai === 'tts') {
+          const kq = await ncc.tts({ mon, noiDung: ghiChu, voice: mon.giong });
+          // TTS không có job: trả `viecId:null` + `xong:true` để tầng trên ghi
+          // kết quả luôn, đúng hình dạng mà `giao-hang` đã hiểu.
+          if (!kq.ok) return kq;
+          return { ok: true, viecId: null, xong: true, ketQua: kq.ketQua };
+        }
+        const kq = await ncc.video({ mon, prompt: ghiChu, coAnh: Boolean(mon.coAnh) });
+        return kq;
+      }
+
       return ncc.taoViec({ ma, mon, loai, ghiChu, khach, soLuong });
     },
     async kiemViec(viecId, mon) {
       // Việc thuộc nhà cung cấp nào thì hỏi nhà cung cấp đó. Nếu không biết
       // (đơn cũ), thử lần lượt các nhà cung cấp đang bật.
-      const loai = mon ? loaiViecCua(mon) : null;
-      if (loai && bao[loai]?.bat) return bao[loai].kiemViec(viecId);
-      for (const ncc of Object.values(bao)) {
-        if (!ncc.bat) continue;
-        const kq = await ncc.kiemViec(viecId);
+      const { loai, ncc, rieng } = mon ? loc(mon) : { loai: null, ncc: null, rieng: false };
+      if (rieng && ncc?.bat && loai === 'video') return ncc.kiemVideo(viecId);
+      if (loai && ncc?.bat) return ncc.kiemViec(viecId);
+      for (const x of Object.values(bao)) {
+        if (!x.bat) continue;
+        const kq = await x.kiemViec(viecId);
         if (kq.ok) return kq;
       }
       return { ok: false, loi: 'không rõ việc thuộc nhà cung cấp nào' };

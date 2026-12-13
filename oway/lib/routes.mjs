@@ -20,6 +20,7 @@ const HAN_TAO_DON = 20 * 1000;
 export function taoRouter(deps) {
   const {
     goc, cfg, danhMuc, kho, adminAuth, khachAuth, thanhToan, giaoHang, nhaCungCap, license, bamIp, tpbank,
+    thuMucKetQua,
   } = deps;
 
   const thuMucCongKhai = path.join(goc, 'public');
@@ -636,6 +637,24 @@ export function taoRouter(deps) {
       // Pretty URL cho trang đơn: /don/20000001
       const mDonKhach = /^\/don\/([0-9]{4,20})$/.exec(p);
       if (mDonKhach) return await phucVuTinh(req, res, '/don.html');
+
+      // Kết quả nhà cung cấp trả (mp3/mp4). Nằm ngoài `public/` nên phải phục vụ
+      // riêng, và phải chặn thoát thư mục: tên tệp do máy sinh, nhưng đường dẫn
+      // vẫn đến từ URL.
+      if (p.startsWith('/ket-qua/')) {
+        const ten = p.slice('/ket-qua/'.length);
+        if (!/^[a-zA-Z0-9._-]{1,120}$/.test(ten)) return guiText(res, 400, 'Tên tệp không hợp lệ.');
+        const tep = path.join(thuMucKetQua, ten);
+        if (!fs.existsSync(tep) || !fs.statSync(tep).isFile()) return guiText(res, 404, 'Không tìm thấy.');
+        const type = ten.endsWith('.mp4') ? 'video/mp4' : ten.endsWith('.mp3') ? 'audio/mpeg' : 'application/octet-stream';
+        const st = fs.statSync(tep);
+        res.writeHead(200, {
+          'Content-Type': type,
+          'Content-Length': st.size,
+          'Cache-Control': 'private, max-age=3600',
+        });
+        return fs.createReadStream(tep).pipe(res);
+      }
 
       // /tai-khoan là trang riêng, không phải index. Không khai ở đây thì nó rơi
       // vào SPA-fallback và khách thấy trang chủ thay vì tài khoản của mình.

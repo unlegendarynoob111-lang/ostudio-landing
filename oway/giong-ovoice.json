@@ -1,0 +1,669 @@
+{
+ "capNhat": "2026-12-13",
+ "giong": [
+  {
+   "id": "zYnH9CW4Vfh7aJx0S0Tt",
+   "ten": "Alice - Education",
+   "gioiTinh": "female",
+   "vung": "standard",
+   "mo": "young, casual",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "Q7XJO40lrbzqrkrnlA7V",
+   "ten": "An - Warm Storyteller",
+   "gioiTinh": "female",
+   "vung": "northern",
+   "mo": "middle_aged, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "MYaVgRsso3IfQvsaSZSb",
+   "ten": "Anh Luong - Casual",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "middle-aged, casual",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "Xi7XXVTwHkrvxPd6M7td",
+   "ten": "Anh Minh - Storyteller",
+   "gioiTinh": "female",
+   "vung": "southern",
+   "mo": "young, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "bZcLIyBTbTLMwCoNUFQP",
+   "ten": "Ari - Calm",
+   "gioiTinh": "female",
+   "vung": "southern",
+   "mo": "middle_aged, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "KJmTHSk3TjHp87WObL98",
+   "ten": "Ba Luc - Warm, Clear, Storytelling",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, calm",
+   "dungCho": "entertainment_tv"
+  },
+  {
+   "id": "IBR7oUYz7WOVTKARVRl6",
+   "ten": "Baclee",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, casual",
+   "dungCho": "characters_animation"
+  },
+  {
+   "id": "PByMyr3Vmu5rbA8GcJps",
+   "ten": "BinhV - Educator",
+   "gioiTinh": "male",
+   "vung": "standard",
+   "mo": "middle_aged, confident",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "9Uo1U9yjycmy4zcZWtJn",
+   "ten": "Can Cau - Vietnamese",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "middle_aged, deep",
+   "dungCho": "social_media"
+  },
+  {
+   "id": "BNdqbMgt3iZONYMkKMzH",
+   "ten": "Co Giang - Vietnam",
+   "gioiTinh": "female",
+   "vung": "standard",
+   "mo": "young, professional",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "itt7eMK1fcNZR17iWWua",
+   "ten": "Cong Tu - Central Vietnamese accent ",
+   "gioiTinh": "male",
+   "vung": "central",
+   "mo": "young, professional",
+   "dungCho": ""
+  },
+  {
+   "id": "njal9ZYZB2BSvEp2g2Fe",
+   "ten": "Cuong Nguyen - Calm Narrator",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "dcK47X42lT5PsTaQBJlZ",
+   "ten": "Danny - Warm, Gentle",
+   "gioiTinh": "male",
+   "vung": "standard",
+   "mo": "young, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "6i3bMNTnURXcwmEoL4gG",
+   "ten": "Dăng - Friendly",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "middle_aged, calm",
+   "dungCho": "social_media"
+  },
+  {
+   "id": "LcDzg304LH7p7t2yXmvq",
+   "ten": "Duc",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "middle_aged, confident",
+   "dungCho": "entertainment_tv"
+  },
+  {
+   "id": "f756lDGqpNXQiK7vMtbq",
+   "ten": "Ducce - Confident",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, confident",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "1spX5aWUTJxCVTQHaBi1",
+   "ten": "Dũng Anda - Warm, deep Vietnamese male",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "middle_aged, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "DYU5Wti11cvcPXwMXHUf",
+   "ten": "Duong K - Informative",
+   "gioiTinh": "male",
+   "vung": "central",
+   "mo": "young, casual",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "aEQHb3has84MZ9Noo4vP",
+   "ten": "Đất - Calm",
+   "gioiTinh": "male",
+   "vung": "standard",
+   "mo": "young, calm",
+   "dungCho": "social_media"
+  },
+  {
+   "id": "tdNewKwOSUwMPbmc5cs4",
+   "ten": "Đức Khang - Friendly",
+   "gioiTinh": "male",
+   "vung": "standard",
+   "mo": "young, chill",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "2gohBomXaprQ214IIpWp",
+   "ten": "Gia Huy - Southern TV Host",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "middle_aged, professional",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "INVEBXRYITvag1Ed3nVO",
+   "ten": "Goody - Relaxed",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, casual",
+   "dungCho": "characters_animation"
+  },
+  {
+   "id": "2WThys7A6JEAWy87H0SL",
+   "ten": "Ha Truong - Friendly Storyteller",
+   "gioiTinh": "female",
+   "vung": "southern",
+   "mo": "middle_aged, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "C4xUSMOXl50ZXgdM27PO",
+   "ten": "Hoai An - Natural & Warm",
+   "gioiTinh": "female",
+   "vung": "central",
+   "mo": "young, casual",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "QPhp6ljuPlP06G78LHQ8",
+   "ten": "Hoang - Standard Vietnamese",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, confident",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "iR5k1BKfxyFKNJ628A79",
+   "ten": "Hoang Son - Warm & Soft",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, chill",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "gF8UvDsS9WXWBHagheHf",
+   "ten": "Huu Ton - Casual",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, confident",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "ZfjpTtshf3sXdv0fUcNx",
+   "ten": "Huỳnh ho",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "JVlrO9zqL9Qurp6FWlaO",
+   "ten": "Jason - Chill",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, casual",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "sXzGdSzO493TG3SbrTlS",
+   "ten": "Jay - Deep, Clear & Resonant",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, deep",
+   "dungCho": "entertainment_tv"
+  },
+  {
+   "id": "CNrmeY3b5ryfO4WKIKMJ",
+   "ten": "Khang - Deep & Confident",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, deep",
+   "dungCho": "advertisement"
+  },
+  {
+   "id": "KNM8ZtPX71ebgbF5fGCE",
+   "ten": "Lan Bercu ",
+   "gioiTinh": "female",
+   "vung": "southern",
+   "mo": "middle_aged, calm",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "4jsOeH77EQG67sG0KIPH",
+   "ten": "Linh",
+   "gioiTinh": "female",
+   "vung": "northern",
+   "mo": "young, classy",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "uvbatWHVYbcsrr3H6hIy",
+   "ten": "Linh - Calm Northern Vietnamese",
+   "gioiTinh": "female",
+   "vung": "northern",
+   "mo": "middle_aged, calm",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "smHgfqI7ihNDlaBs0X9I",
+   "ten": "Linh Chi - Northern Region Women",
+   "gioiTinh": "female",
+   "vung": "northern",
+   "mo": "young, chill",
+   "dungCho": "social_media"
+  },
+  {
+   "id": "7iUjM4919D20JYbu4ISi",
+   "ten": "Linh Sensei - Teacher",
+   "gioiTinh": "female",
+   "vung": "northern",
+   "mo": "young, formal",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "F93uSynOJvXVSz0K1A5i",
+   "ten": "Loc - Educational",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "middle_aged, calm",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "dJC4wWHQhMSD6VTM19Hj",
+   "ten": "Longhung - Educational",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "middle_aged, calm",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "XxwGhIjVPkwYIwypAcLL",
+   "ten": "Luat Ha - Educational, Calm",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "middle_aged, calm",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "g2Dg3l1IfbzR3AoSy9jg",
+   "ten": "Ly Bình - Presentation",
+   "gioiTinh": "female",
+   "vung": "southern",
+   "mo": "young, casual",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "Hq7udsaTAvCBrAg8DSP2",
+   "ten": "Mai Anh - Vietnamese News Anchor",
+   "gioiTinh": "female",
+   "vung": "northern",
+   "mo": "young, crisp",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "ObhtJZSfI8Ps4i8lwyVx",
+   "ten": "Minh Son - Commentary & Review",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "rSwYds0YjjJAs57yk5k2",
+   "ten": "Mr Thuong - Casual",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "middle_aged, calm",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "uhl2PZYxu12ZtkTr5irj",
+   "ten": "Ms.Thanh",
+   "gioiTinh": "female",
+   "vung": "southern",
+   "mo": "middle_aged, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "CuHXftmpgrOVi0bH0sr3",
+   "ten": "Nam - Southern (Mekong Delta)",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, calm",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "gClVAtE6NaM0pQCIYuDf",
+   "ten": "Ngoc - Clear, Warm",
+   "gioiTinh": "female",
+   "vung": "central",
+   "mo": "middle_aged, calm",
+   "dungCho": "social_media"
+  },
+  {
+   "id": "xhfhhoIVxzqWcDxnFU2J",
+   "ten": "Ngoc Cuong - Vietnamese MC",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, confident",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "9qYoN7U9tP3w6lhgZOP9",
+   "ten": "Nguyen Khoai - Vibrant South",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, excited",
+   "dungCho": "social_media"
+  },
+  {
+   "id": "1Eq78amaAU40yAkJJN4x",
+   "ten": "Nguyen Son",
+   "gioiTinh": "male",
+   "vung": "standard",
+   "mo": "middle_aged, casual",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "j7P9otQKra5CIBzcdb6M",
+   "ten": "Nguyễn Duy - Warm",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "Xq6JCnPKC1WM8ONUXMCJ",
+   "ten": "Nhi - Vietnamese Southern",
+   "gioiTinh": "female",
+   "vung": "southern",
+   "mo": "young, cute",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "8vYGUA5K6wBkIRqn7SLv",
+   "ten": "Nhu - Deep, Warm Storyteller",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "mgBpvrNosWzExdPuRbXP",
+   "ten": "Phan Anh - Clear, Confident, Composed",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, confident",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "ApchqgVkeXBAcmEqus2C",
+   "ten": "Phan Hưng - Professional & Clear",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "middle_aged, professional",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "G9RE9RtQlitrTAYed3Mg",
+   "ten": "Phat Nguyen - Classy",
+   "gioiTinh": "male",
+   "vung": "standard",
+   "mo": "young, classy",
+   "dungCho": "characters_animation"
+  },
+  {
+   "id": "5GISLLu6Q4uERcqYn3us",
+   "ten": "Phú Hảo - Confident tone",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, casual",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "EMReIZ5lTnliUU7kH10X",
+   "ten": "Phuong Loan - Inspiring",
+   "gioiTinh": "female",
+   "vung": "southern",
+   "mo": "middle_aged, calm",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "RHlXKoO5f2lh4LJLPmoL",
+   "ten": "Quang Tien - Sports Commentator",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young",
+   "dungCho": ""
+  },
+  {
+   "id": "viuoArBPDchxyiawymOF",
+   "ten": "Quang Tiến - News Narrator",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, casual",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "1vQIxPxX4lsNi2g3Z4cF",
+   "ten": "Quyet Nguyen - Mature",
+   "gioiTinh": "male",
+   "vung": "standard",
+   "mo": "middle_aged, mature",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "TL42ohM8ZRzX24Ys6qbV",
+   "ten": "Ryan Ho - Casual",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "middle_aged, casual",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "WFDoCi084FlAxSbpBEfC",
+   "ten": "Saigon Lily - Southern Vietnamese Female",
+   "gioiTinh": "female",
+   "vung": "southern",
+   "mo": "young, calm",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "JwqRvOqFdGeQNu7UjKjw",
+   "ten": "Tâm - Vietnamese Male",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "middle_aged, pleasant",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "UTvS4kKvxVmZZlJbE97P",
+   "ten": "Thai Phuong - Narration",
+   "gioiTinh": "female",
+   "vung": "southern",
+   "mo": "middle_aged, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "95NrqoA9giadv0Y6snGG",
+   "ten": "Thai tu - Quang Nam accent",
+   "gioiTinh": "male",
+   "vung": "central",
+   "mo": "young, casual",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "nEhDMwIfsaozFyu41OZe",
+   "ten": "Thanh - Vlogs",
+   "gioiTinh": "female",
+   "vung": "northern",
+   "mo": "young, cute",
+   "dungCho": "social_media"
+  },
+  {
+   "id": "FDC2tNWENzdF1aKgK6OE",
+   "ten": "Thanh Nhàn - Advertisement",
+   "gioiTinh": "female",
+   "vung": "northern",
+   "mo": "middle_aged, chill",
+   "dungCho": "social_media"
+  },
+  {
+   "id": "3dzbGqMm0n3OzdEspohl",
+   "ten": "Thien Ton - Vietnamese Storyteller",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "middle_aged, wise",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "VnlraNGkeLNUIQm7PPQ7",
+   "ten": "Thieuthattha - Casual",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, casual",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "MfXXiGR0HCVHHuMqcUJM",
+   "ten": "Thuy Duong- Vietnamese",
+   "gioiTinh": "female",
+   "vung": "northern",
+   "mo": "young, excited",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "fsvVMNjmUWFR9fYUN2xQ",
+   "ten": "Toan - Storytelling",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, calm",
+   "dungCho": "entertainment_tv"
+  },
+  {
+   "id": "aJLoOQa6aQPHQyK0cNeU",
+   "ten": "Tony Chung - Vietnamese Sales Review",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, excited",
+   "dungCho": "advertisement"
+  },
+  {
+   "id": "XMEFwxQISE7r2osEd9gl",
+   "ten": "Tony Mai - Warm & Instructional",
+   "gioiTinh": "male",
+   "vung": "standard",
+   "mo": "middle_aged, confident",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "O23Cqi4uAGNdt3mzZNEx",
+   "ten": "Tran Tes - Storyteller",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, gentle",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "i4CYqSzvHo9TqdCeE399",
+   "ten": "Tri Thuong - Warm",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "middle_aged, calm",
+   "dungCho": "conversational"
+  },
+  {
+   "id": "U0vnF55XGy05G83azOfJ",
+   "ten": "Trường - Calm & Clear Educator",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, calm",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "gb30mYs9RQJGV3jqCOM2",
+   "ten": "Tuan Anh - Deep, Powerful, Professional",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, confident",
+   "dungCho": "advertisement"
+  },
+  {
+   "id": "GaEEAHHYlbueVlFfyrPr",
+   "ten": "Tuan Khang - Emotional Narrator",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "middle_aged, casual",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "xjyQliDr4k3i3iSr1wSb",
+   "ten": "Tuyết - Southern Vietnamese Storyteller",
+   "gioiTinh": "female",
+   "vung": "southern",
+   "mo": "young, calm",
+   "dungCho": "informative_educational"
+  },
+  {
+   "id": "zvKj91MOobqOvPjHamvG",
+   "ten": "VanPhong - Warm & Calm Podcaster",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, calm",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "9C60Jmbr7u257DlTSOL3",
+   "ten": "Văn Thuc - Premium Commercial & TVC",
+   "gioiTinh": "male",
+   "vung": "southern",
+   "mo": "young, confident",
+   "dungCho": "social_media"
+  },
+  {
+   "id": "Gsu64Edc28AUbKHbhJFn",
+   "ten": "Vũ Nhàn - Warm, Calm & Gentle",
+   "gioiTinh": "female",
+   "vung": "northern",
+   "mo": "middle_aged, gentle",
+   "dungCho": "narrative_story"
+  },
+  {
+   "id": "kOiTmIEmO9JLCQDT4Zc3",
+   "ten": "Xuan Hoa - Storyteller",
+   "gioiTinh": "male",
+   "vung": "northern",
+   "mo": "young, deep",
+   "dungCho": "narrative_story"
+  }
+ ]
+}
