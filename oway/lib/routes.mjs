@@ -589,9 +589,12 @@ export function taoRouter(deps) {
     }
 
     // Thông tin tài khoản đang đăng nhập + danh sách đơn của chính họ.
+    // Trả 200 kèm `daDangNhap:false` thay vì 401: "chưa đăng nhập" là trạng thái
+    // bình thường của trang này, không phải lỗi. Trả 401 làm trình duyệt ghi một
+    // dòng đỏ và người vận hành tưởng shop hỏng.
     if (p === '/api/khach/toi' && req.method === 'GET') {
       const khach = khachAuth?.phienTuReq(req);
-      if (!khach) return guiJson(res, 401, { loi: 'Chưa đăng nhập.' });
+      if (!khach) return guiJson(res, 200, { ok: true, daDangNhap: false });
       const donCuaToi = Object.values(kho.xuat?.()?.don ?? {})
         .filter((d) => d.khach?.sub === khach.sub)
         .sort((a, b) => (b.luc ?? 0) - (a.luc ?? 0))
@@ -606,6 +609,7 @@ export function taoRouter(deps) {
         }));
       return guiJson(res, 200, {
         ok: true,
+        daDangNhap: true,
         email: khach.email,
         ten: khach.ten,
         anh: khach.anh,
