@@ -102,7 +102,10 @@
   async function ve() {
     await layCauHinh();
     let j = null;
-    try {
+    // Chỉ hỏi tài khoản khi biết đăng nhập đã bật. Hỏi lúc chưa bật thì máy chủ
+    // trả 401 và trình duyệt ghi một dòng đỏ vào console — nhiễu vô ích, và làm
+    // người vận hành tưởng có lỗi thật.
+    if (DANG_NHAP.google) try {
       const r = await fetch('/api/khach/toi', { cache: 'no-store' });
       if (r.ok) j = await r.json();
     } catch { /* mạng hỏng: hiện nút đăng nhập */ }
