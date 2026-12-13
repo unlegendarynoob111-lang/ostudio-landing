@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tra cứu đơn · OWay</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .lk{max-width:460px;margin:0 auto;padding:clamp(30px,7vw,80px) 0}
+  .lk h1{font-size:clamp(28px,5vw,40px);margin-bottom:8px}
+  .lk p.lead{color:var(--mute);margin-bottom:26px}
+  .lk form{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:13px}
+  .lk label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+  .lk input{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:15px;color:var(--fg)}
+  .lk input:focus{border-color:var(--hot);outline:none}
+  .lk .btn{justify-content:center;margin-top:4px}
+  .loi{background:rgba(255,92,138,.12);border:1px solid rgba(255,92,138,.35);color:#ffc2d3;border-radius:10px;padding:9px 12px;font-size:13px}
+</style>
+<body>
+<nav><div class="wrap"><div class="bar">
+  <a class="logo" href="/"><i></i>OWay</a>
+  <div class="acts"><a class="btn ghost" href="/">← Về shop</a></div>
+</div></div></nav>
+
+<main class="wrap"><div class="lk">
+  <h1>Tra cứu đơn</h1>
+  <p class="lead">Nhập mã đơn và mã tra cứu đã gửi khi bạn đặt hàng. Mã tra cứu cũng nằm trong link trang đơn.</p>
+  <form id="f" novalidate>
+    <label>Mã đơn <input id="ma" inputmode="numeric" autocomplete="off" placeholder="20000001" maxlength="12"></label>
+    <label>Mã tra cứu <input id="ct" autocomplete="off" placeholder="Dán mã trong link đơn"></label>
+    <p class="loi" id="loi" hidden></p>
+    <button class="btn solid" type="submit">Mở đơn →</button>
+  </form>
+</div></main>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const ma = new URLSearchParams(location.search).get('ma');
+if (ma) $('#ma').value = ma;
+$('#f').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const m = $('#ma').value.replace(/\D/g, '');
+  const c = $('#ct').value.trim();
+  if (!/^\d{4,20}$/.test(m)) {
+    $('#loi').textContent = 'Mã đơn chỉ gồm chữ số.';
+    $('#loi').hidden = false;
+    return;
+  }
+  if (c.length < 10) {
+    $('#loi').textContent = 'Mã tra cứu trông chưa đúng — dán nguyên mã trong link đơn.';
+    $('#loi').hidden = false;
+    return;
+  }
+  location.href = `/don/${m}?ct=${encodeURIComponent(c)}`;
+});
+</script>
+</body>
+</html>

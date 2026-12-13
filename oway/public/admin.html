@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quản trị · OWay</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body class="admin">
+
+<div id="login" hidden>
+  <form id="loginForm" class="login-box">
+    <h1>OWay · Quản trị</h1>
+    <p id="loginNote">Đăng nhập để quản lý đơn, thanh toán và giao hàng.</p>
+    <label>Mật khẩu quản trị <input id="matKhau" type="password" autocomplete="current-password" required></label>
+    <p class="loi" id="loginLoi" hidden></p>
+    <button class="btn solid" type="submit" style="width:100%;justify-content:center">Đăng nhập</button>
+    <button class="btn ghost" type="button" id="googleBtn" hidden style="width:100%;justify-content:center;margin-top:8px">Đăng nhập bằng Google</button>
+  </form>
+</div>
+
+<div id="panel" hidden>
+  <header class="ap">
+    <div class="ap-l">
+      <span class="logo" style="font-size:19px"><i style="width:26px;height:26px"></i>OWay</span>
+      <nav class="ap-tabs" id="tabs">
+        <button data-tab="tong-quan" aria-pressed="true">Tổng quan</button>
+        <button data-tab="don" aria-pressed="false">Đơn hàng</button>
+        <button data-tab="canh-bao" aria-pressed="false">Cảnh báo <b id="cbCount" hidden>0</b></button>
+      </nav>
+    </div>
+    <div class="ap-r">
+      <span id="aiEmail" class="muted"></span>
+      <button class="btn ghost" id="refresh">↻</button>
+      <button class="btn ghost" id="logout">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="ap-main">
+    <!-- TỔNG QUAN -->
+    <section id="tab-tong-quan">
+      <div class="cards" id="statCards"></div>
+
+      <div class="row2">
+        <div class="box">
+          <div class="box-h"><h3>Thanh toán</h3><span id="payPill" class="pill"></span></div>
+          <div class="kv" id="payInfo"></div>
+          <div class="actions">
+            <button class="btn ghost" data-act="kiem-ngan-hang">Kiểm API ngân hàng</button>
+            <button class="btn ghost" data-act="doi-soat">Đối soát ngay</button>
+            <button class="btn ghost" data-act="sao-luu">Sao lưu sổ</button>
+            <a class="btn ghost" href="/api/admin/xuat" id="csvBtn">Xuất CSV</a>
+          </div>
+          <p class="hint" id="dsNote"></p>
+        </div>
+
+        <div class="box">
+          <div class="box-h"><h3>Cảnh báo gần đây</h3></div>
+          <div id="cbMini" class="list"></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-h"><h3>Doanh thu 14 ngày</h3></div>
+        <div class="chart" id="chart"></div>
+      </div>
+    </section>
+
+    <!-- ĐƠN -->
+    <section id="tab-don" hidden>
+      <div class="toolbar">
+        <input id="q" placeholder="Tìm mã đơn, tên, SĐT, email…" autocomplete="off">
+        <select id="locTrangThai">
+          <option value="">Mọi trạng thái</option>
+          <option value="cho-thanh-toan">Chờ thanh toán</option>
+          <option value="da-thanh-toan">Đã thanh toán</option>
+          <option value="dang-giao">Đang giao</option>
+          <option value="cho-giao">Chờ giao tay</option>
+          <option value="da-giao">Đã giao</option>
+          <option value="da-huy">Đã huỷ</option>
+        </select>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl" id="tblDon">
+          <thead><tr><th>Mã</th><th>Khách</th><th>Món</th><th>Tiền</th><th>Trạng thái</th><th>Lúc</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CẢNH BÁO -->
+    <section id="tab-canh-bao" hidden>
+      <div class="toolbar">
+        <button class="btn ghost" id="cbTatCa">Hiện cả đã xử lý</button>
+      </div>
+      <div id="cbList" class="list"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="chiTiet"><div class="sheet" style="max-width:640px;margin:auto;height:auto;max-height:88vh">
+  <div class="ch"><h3 id="ctTitle">Đơn</h3><button id="ctClose">✕</button></div>
+  <div id="ctBody" style="padding:0 20px 24px;overflow-y:auto"></div>
+</div></dialog>
+
+<div id="toast" role="status" hidden></div>
+<script>
+// admin.js là module: nếu nó không tải được, trang là một khung trắng không lời
+// giải thích. Bắt lỗi tải script và nói ra.
+(function () {
+  if (location.protocol === 'file:') {
+    document.body.innerHTML = '<div style="max-width:600px;margin:80px auto;padding:24px;font:15px/1.6 system-ui;color:#f3f1ff;background:#15132b;border:1px solid #3a2b52;border-radius:16px">' +
+      '<h1 style="font-size:20px;margin:0 0 8px">Đang mở tệp trực tiếp</h1>' +
+      '<p style="color:#a5a1c9;margin:0">Panel quản trị cần máy chủ. Chạy <code>start.bat</code> rồi mở <b>http://localhost:8800/admin</b>.</p></div>';
+    return;
+  }
+  window.addEventListener('error', function (e) {
+    if (e.target && e.target.tagName === 'SCRIPT') {
+      document.body.innerHTML = '<div style="max-width:600px;margin:80px auto;padding:24px;font:15px/1.6 system-ui;color:#f3f1ff;background:#15132b;border:1px solid #3a2b52;border-radius:16px">' +
+        '<h1 style="font-size:20px;margin:0 0 8px">Không tải được mã quản trị</h1>' +
+        '<p style="color:#a5a1c9;margin:0">Máy chủ trả lỗi cho <code>/admin.js</code>. Kiểm log cửa sổ chạy server.</p></div>';
+    }
+  }, true);
+})();
+</script>
+<script type="module" src="/admin.js"></script>
+</body>
+</html>

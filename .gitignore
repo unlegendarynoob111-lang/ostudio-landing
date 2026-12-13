@@ -3,3 +3,8 @@ landing-events.sqlite3
 
 # Ban build tinh cho Cloudflare Pages — sinh ra tu source, khong commit
 _pages/
+
+# Khoa bi mat — KHONG BAO GIO commit. Dat qua env var tren Render.
+oway/.env
+oway/data/
+*.pem

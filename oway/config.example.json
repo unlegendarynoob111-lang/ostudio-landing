@@ -1,0 +1,21 @@
+{
+  "cong": 8800,
+  "mien": "http://localhost:8800",
+  "ten": "OWay",
+  "thuMucDuLieu": "data",
+  "moBan": true,
+  "adminHost": "",
+  "adminPassword": "doi-mat-khau-nay",
+  "adminEmails": "",
+  "phienSecret": "dat-mot-chuoi-ngau-nhien-dai-o-day",
+  "serialDau": 20000001,
+  "proxyCidrs": "",
+  "zalo": "",
+  "telegram": "",
+  "email": "",
+  "nhaCungCap": {
+    "loai": "mock",
+    "url": "",
+    "key": ""
+  }
+}

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1a">
+<title>Đơn hàng · OWay</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .don-wrap{max-width:720px;margin:0 auto;padding:clamp(20px,5vw,48px) 0 80px}
+  .don-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+  .don-head h1{font-size:clamp(28px,5vw,40px);font-weight:800}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel)}
+  .pill.wait{color:var(--sun);border-color:rgba(255,180,92,.4)}
+  .pill.ok{color:var(--ok);border-color:rgba(92,224,160,.4)}
+  .pill.dead{color:var(--mute)}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+  .pill.wait .dot{animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px);margin-bottom:18px}
+  .pay{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:26px;align-items:center}
+  @media(max-width:560px){.pay{grid-template-columns:1fr;justify-items:center;text-align:center}}
+  .qr{width:100%;max-width:220px;aspect-ratio:1;background:#fff;border-radius:18px;padding:10px;display:block}
+  .qr svg,.qr img{width:100%;height:100%;display:block}
+  .kv{display:grid;gap:9px;width:100%}
+  .kv div{display:flex;justify-content:space-between;gap:14px;font-size:14px;align-items:baseline}
+  .kv span{color:var(--mute);white-space:nowrap}
+  .kv b{font-weight:600;text-align:right;word-break:break-word}
+  .kv b.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
+  .copy{font-size:11.5px;color:var(--ice);border:1px solid var(--line);border-radius:8px;padding:2px 7px;margin-left:8px;vertical-align:middle}
+  .copy:hover{background:rgba(126,231,255,.1)}
+  .timer{margin-top:14px;font-size:13px;color:var(--mute);text-align:center}
+  .steps{display:grid;gap:10px;margin-top:4px}
+  .step{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--mute)}
+  .step i{flex:0 0 22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;font-style:normal;color:var(--mute)}
+  .step.on{color:var(--fg)}.step.on i{background:var(--ok);border-color:var(--ok);color:#04120b}
+  .mon{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+  .mon:last-child{border:0}
+  .mon small{color:var(--mute);display:block;font-size:12px}
+  .sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .sum .price{font-size:28px}
+  .keys{display:grid;gap:10px}
+  .key{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;color:var(--ice)}
+  .gh{color:var(--mute);font-size:13px;line-height:1.6}
+  .gh a{color:var(--ice);text-decoration:underline;text-underline-offset:2px}
+  .gone{text-align:center;padding:40px 20px;color:var(--mute)}
+</style>
+<body>
+<nav><div class="wrap"><div class="bar">
+  <a class="logo" href="/"><i></i>OWay</a>
+  <div class="acts"><a class="btn ghost" href="/">← Về shop</a></div>
+</div></div></nav>
+
+<main class="wrap"><div class="don-wrap" id="root">
+  <div class="gone">Đang tải đơn…</div>
+</div></main>
+
+<div id="toast" role="status" hidden></div>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const vnd = (n) => Number(n).toLocaleString('vi-VN') + 'đ';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const maDon = location.pathname.split('/').filter(Boolean).pop();
+const params = new URLSearchParams(location.search);
+let ct = params.get('ct') || localStorage.getItem('oway-ct-' + maDon) || '';
+
+const NHAN = {
+  'cho-thanh-toan': ['Chờ chuyển khoản', 'wait'],
+  'da-thanh-toan': ['Đã nhận tiền', 'ok'],
+  'dang-giao': ['Đang tạo nội dung', 'wait'],
+  'da-giao': ['Đã giao', 'ok'],
+  'cho-giao': ['Chờ shop giao tay', 'wait'],
+  'da-huy': ['Đơn đã đóng', 'dead'],
+};
+
+function toast(m) {
+  const t = $('#toast');
+  t.textContent = m;
+  t.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => (t.hidden = true), 2000);
+}
+
+async function copyText(s) {
+  try {
+    await navigator.clipboard.writeText(s);
+    toast('Đã chép');
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = s;
+    document.body.append(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    toast('Đã chép');
+  }
+}
+
+function khoi() {
+  if (!ct) {
+    $('#root').innerHTML = `<div class="gone"><h2>Thiếu mã tra cứu</h2>
+      <p style="margin-top:10px">Link này chưa có mã tra cứu. Nếu bạn vừa đặt hàng, mở lại link trong lúc đặt. Hoặc dùng <a style="color:var(--ice)" href="/tra-cuu.html">trang tra cứu</a> với mã đơn + mã tra cứu.</p></div>`;
+    return;
+  }
+  void taiDon();
+  setInterval(() => void taiDon(true), 4000);
+}
+
+let lanCuoi = null;
+let dem = 0;
+
+async function taiDon(imLang = false) {
+  dem++;
+  try {
+    const resp = await fetch(`/api/don/${encodeURIComponent(maDon)}?ct=${encodeURIComponent(ct)}`, { headers: { Accept: 'application/json' } });
+    const kq = await resp.json();
+    if (!resp.ok || !kq.ok) {
+      if (!imLang) {
+        $('#root').innerHTML = `<div class="gone"><h2>Không mở được đơn</h2><p style="margin-top:10px">${esc(kq.loi || 'Mã đơn hoặc mã tra cứu không đúng.')}</p>
+          <p style="margin-top:14px"><a class="btn ghost" href="/tra-cuu.html">Tra cứu lại</a></p></div>`;
+      }
+      return;
+    }
+    ve(kq.don);
+  } catch (e) {
+    if (dem < 3) $('#root').innerHTML = '<div class="gone">Mất kết nối — đang thử lại…</div>';
+  }
+}
+
+function conLai(hetHanLuc) {
+  const ms = Math.max(0, hetHanLuc - Date.now());
+  const ph = Math.floor(ms / 3600000);
+  const p = Math.floor((ms % 3600000) / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  return `${String(ph).padStart(2, '0')}:${String(p).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function ve(don) {
+  const [nhan, kieu] = NHAN[don.trangThai] ?? [don.trangThai, ''];
+  const dangCho = don.trangThai === 'cho-thanh-toan';
+  const daXong = don.trangThai === 'da-giao';
+  const huy = don.trangThai === 'da-huy';
+
+  const monHtml = don.mon.map((m) => `
+    <div class="mon"><div>${esc(m.ten)}<small>${m.soLuong} × ${vnd(m.gia)} / ${esc(m.donVi)}</small></div><b>${vnd(m.soLuong * m.gia)}</b></div>`).join('');
+
+  const thanhToanHtml = don.thanhToan ? `
+    <div class="box">
+      <h3 style="font-size:18px;margin-bottom:16px">Quét mã để thanh toán</h3>
+      <div class="pay">
+        <div class="qr" id="qrBox"><div style="color:#666;font:12px system-ui;display:grid;place-items:center;height:100%">Đang tải QR…</div></div>
+        <div class="kv">
+          <div><span>Ngân hàng</span><b>${esc(don.thanhToan.nganHang)}</b></div>
+          <div><span>Số tài khoản</span><b class="mono">${esc(don.thanhToan.soTaiKhoan)}<button class="copy" data-copy="${esc(don.thanhToan.soTaiKhoan)}">chép</button></b></div>
+          <div><span>Chủ tài khoản</span><b>${esc(don.thanhToan.chuTaiKhoan)}</b></div>
+          <div><span>Số tiền</span><b style="color:var(--sun)">${vnd(don.soTien)}<button class="copy" data-copy="${don.soTien}">chép</button></b></div>
+          <div><span>Nội dung</span><b class="mono">${esc(don.thanhToan.noiDung)}<button class="copy" data-copy="${esc(don.thanhToan.noiDung)}">chép</button></b></div>
+        </div>
+      </div>
+      <p class="timer">Giữ nguyên <b style="color:var(--fg)">nội dung chuyển khoản</b> để đơn tự chốt. Còn lại <b id="timer" style="color:var(--sun)">${conLai(don.hetHanLuc)}</b></p>
+    </div>` : '';
+
+  const qrScript = don.thanhToan ? `<script>void 0<\/script>` : '';
+
+  const giaoHtml = don.giaoHang ? `
+    <div class="box">
+      <h3 style="font-size:18px;margin-bottom:14px">Hàng của bạn</h3>
+      ${don.giaoHang.keys?.length ? `<div class="keys">${don.giaoHang.keys.map((k) => `
+        <div><small style="color:var(--mute);font-size:12px;display:block;margin-bottom:5px">${esc(k.ten)}</small>
+        <div class="key">${esc(k.key)}<button class="copy" data-copy="${esc(k.key)}">chép</button></div></div>`).join('')}</div>` : ''}
+      ${don.giaoHang.ketQua?.length ? `<div class="keys" style="margin-top:12px">${don.giaoHang.ketQua.map((r) => `
+        <div>${esc(r.ten)}: ${r.url ? `<a href="${esc(r.url)}" rel="noopener" target="_blank" style="color:var(--ice)">mở kết quả</a>` : esc(r.url ?? '(không có link)')}</div>`).join('')}</div>` : ''}
+      ${don.giaoHang.ghiChu ? `<p class="gh" style="margin-top:12px">${esc(don.giaoHang.ghiChu)}</p>` : ''}
+    </div>` : '';
+
+  const thuCong = don.choThuCong?.length ? `
+    <div class="box">
+      <h3 style="font-size:18px;margin-bottom:10px">Shop đang làm phần thủ công</h3>
+      <div class="steps">${don.choThuCong.map((m) => `<div class="step on"><i>✓</i><div>${esc(m.ten)} ×${m.soLuong} — shop sẽ liên hệ ${esc(don.khach.ten || 'bạn')} khi xong.</div></div>`).join('')}</div>
+    </div>` : '';
+
+  const loi = don.loiGiao ? `<div class="box" style="border-color:rgba(255,92,138,.35)"><p class="gh" style="color:#ffc2d3">Shop ghi nhận: ${esc(don.loiGiao)}</p><p class="gh" style="margin-top:8px">Đơn đã thanh toán vẫn được giữ. Shop sẽ xử lý và giao cho bạn.</p></div>` : '';
+
+  const buoc = [
+    ['Đặt đơn', true],
+    ['Chuyển khoản', don.daTra || huy],
+    ['Nhận hàng', daXong],
+  ];
+
+  $('#root').innerHTML = `
+    <div class="don-head">
+      <div>
+        <p style="color:var(--mute);font-size:13px;letter-spacing:.08em;text-transform:uppercase">Đơn hàng</p>
+        <h1>#${esc(don.ma)}</h1>
+      </div>
+      <span class="pill ${kieu}"><span class="dot"></span>${esc(nhan)}</span>
+    </div>
+
+    ${huy ? `<div class="box"><p class="gh">Đơn này đã đóng${don.hetHanLuc && Date.now() > don.hetHanLuc ? ' vì quá hạn thanh toán' : ''}. Bạn chưa mất gì — <a href="/">đặt lại đơn mới</a>.</p></div>` : ''}
+    ${thanhToanHtml}
+    ${giaoHtml}
+    ${thuCong}
+    ${loi}
+
+    <div class="box">
+      <div class="steps" style="margin-bottom:16px">
+        ${buoc.map(([t, on]) => `<div class="step ${on ? 'on' : ''}"><i>${on ? '✓' : ''}</i><div>${t}</div></div>`).join('')}
+      </div>
+      ${monHtml}
+      <div class="sum"><span>Tổng cộng</span><span class="price">${vnd(don.soTien)}</span></div>
+      <p class="gh" style="margin-top:14px">
+        Đơn của <b style="color:var(--fg)">${esc(don.khach.ten || 'khách')}</b>${don.khach.email ? ` · ${esc(don.khach.email)}` : ''}.
+        Lưu link trang này để xem lại. Mã tra cứu: <span class="mono" style="color:var(--ice)">${esc(ct)}</span>
+      </p>
+    </div>
+  `;
+
+  if (don.thanhToan) {
+    const box = $('#qrBox');
+    if (box && !box.dataset.da) {
+      box.dataset.da = '1';
+      const img = new Image();
+      img.onload = () => { box.innerHTML = ''; box.append(img); };
+      img.onerror = () => { box.innerHTML = '<div style="color:#333;font:12px system-ui;display:grid;place-items:center;height:100%;text-align:center">Không tải được QR — dùng số tài khoản bên cạnh.</div>'; };
+      img.alt = 'Mã QR chuyển khoản';
+      img.src = don.thanhToan.qrUrl;
+    }
+  }
+
+  if (dangCho) {
+    const t = setInterval(() => {
+      const el = document.getElementById('timer');
+      if (!el) return clearInterval(t);
+      el.textContent = conLai(don.hetHanLuc);
+    }, 1000);
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (b) copyText(b.dataset.copy);
+});
+
+khoi();
+</script>
+</body>
+</html>

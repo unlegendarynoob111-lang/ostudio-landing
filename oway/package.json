@@ -1,0 +1,14 @@
+{
+  "name": "oway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OWay — trang bán dịch vụ AI (ảnh, video, TTS, edit, tool) trên hạ tầng OStudio",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tools/",
+    "kiem-live": "node tools/kiem-live.mjs",
+    "tao-khoa": "node tools/tao-khoa.mjs"
+  }
+}

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1a">
+<title>OWay — Xưởng nội dung AI</title>
+<meta name="description" content="OWay: tạo video, ảnh, giọng đọc, edit và tool AI. Mua lẻ hoặc mua gói credit, thanh toán chuyển khoản, nhận hàng ngay.">
+<!-- Nền tối nội tuyến: nếu style.css không tải được (ví dụ mở tệp trực tiếp
+     bằng file://), trang vẫn là nền tối thay vì một trang trắng trông như hỏng. -->
+<style>html,body{margin:0;background:#0b0a1a;color:#f3f1ff;font-family:system-ui,sans-serif}</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<noscript><p style="padding:2rem;color:#f3f1ff">Trang này cần JavaScript để giỏ hàng và thanh toán hoạt động. Bật JavaScript rồi tải lại.</p></noscript>
+
+<!-- Vùng báo lỗi: hiện khi trang không chạy được vì lý do hạ tầng.
+     Không có nó thì lỗi duy nhất người xem thấy là một trang trắng. -->
+<div id="loi-ha-tang" hidden></div>
+
+<nav>
+  <div class="wrap"><div class="bar">
+    <a class="logo" href="#top"><i></i>OWay</a>
+    <div class="links">
+      <a href="#model">Model</a><a href="#cho">Dịch vụ</a><a href="#giong">Giọng đọc</a><a href="#gia">Gói mua</a>
+    </div>
+    <div class="acts">
+      <a class="btn ghost" href="/tra-cuu.html" id="lookupBtn">Tra cứu đơn</a>
+      <button class="btn ghost" id="cartBtn" aria-label="Giỏ hàng">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <b id="count">0</b>
+      </button>
+      <a class="btn solid" href="#gia">Mua gói</a>
+    </div>
+  </div></div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="float" style="left:3%;top:150px;--r:-9deg;--dl:0s" data-z="26"><canvas class="art" data-s="1"></canvas><span>Video</span></div>
+  <div class="float" style="left:8%;top:470px;--r:7deg;--dl:-3s" data-z="-18"><canvas class="art" data-s="4"></canvas><span>Ảnh</span></div>
+  <div class="float" style="right:3%;top:165px;--r:8deg;--dl:-2s" data-z="-26"><canvas class="art" data-s="2"></canvas><span>Giọng nói</span></div>
+  <div class="float" style="right:8%;top:485px;--r:-6deg;--dl:-5s" data-z="18"><canvas class="art" data-s="6"></canvas><span>Ảnh thành video</span></div>
+  <button id="motion" aria-label="Bật tắt chuyển động"></button>
+  <div class="wrap">
+    <h1>
+      <span class="l1"><span class="w" style="--i:0">Gõ</span> <span class="w" style="--i:1">một</span> <span class="w" style="--i:2">câu.</span></span>
+      <span class="grad" id="swap">Ra cả thước phim.</span>
+    </h1>
+    <p class="sub">Video, hình ảnh, giọng đọc, tool và dịch vụ làm trọn gói. Mua lẻ từng món hoặc mua gói credit.</p>
+    <div class="prompt">
+      <div class="tabs" id="tabs"></div>
+      <textarea id="idea" aria-label="Mô tả ý tưởng" maxlength="2000"></textarea>
+      <div class="prow"><small id="hint"></small><button class="btn solid" id="go">Xem dịch vụ phù hợp →</button></div>
+    </div>
+  </div>
+</header>
+<div class="ribbon" aria-hidden="true"><div id="ribbon"></div></div>
+
+<main class="wrap">
+  <section id="model">
+    <div class="head">
+      <div><h2>Dàn model của xưởng</h2><p>Mỗi model mạnh một kiểu. Bấm vào để xem dịch vụ dùng nó.</p></div>
+      <div class="chips"><button id="prev" aria-label="Lùi">←</button><button id="next" aria-label="Tiếp">→</button></div>
+    </div>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <section id="cho">
+    <div class="head"><div><h2>Chợ dịch vụ</h2><p>Chọn món cần, bỏ vào giỏ, thanh toán bằng chuyển khoản.</p></div></div>
+    <div class="chips" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="giong">
+    <div class="voice">
+      <div>
+        <h2>Chữ thành giọng nói</h2>
+        <p style="color:var(--mute);font-size:14px;margin-top:8px">Giọng đọc tiếng Việt cho video, truyện, quảng cáo. Nghe thử bằng giọng có sẵn trên máy bạn; giọng thật do shop giao theo đơn.</p>
+        <textarea id="say" aria-label="Nội dung đọc thử">Chào bạn, đây là giọng đọc thử của OWay. Hôm nay mình làm gì nhỉ?</textarea>
+        <button class="btn solid" id="play">▶ Nghe thử</button>
+        <p style="color:var(--mute);font-size:12.5px;margin-top:12px" id="vnote">Bản thử dùng giọng của trình duyệt, chưa phải giọng OWay.</p>
+      </div>
+      <canvas id="wave" aria-hidden="true"></canvas>
+    </div>
+  </section>
+
+  <section id="gia">
+    <div class="head"><div><h2>Gói mua</h2><p>Mua một lần, trả một lần. Không thuê bao, không tự gia hạn.</p></div></div>
+    <div class="plans" id="plans"></div>
+  </section>
+
+  <section id="faq">
+    <h2>Hỏi nhanh</h2>
+    <div id="faqList"></div>
+  </section>
+</main>
+
+<footer><div class="wrap" id="footer"></div></footer>
+
+<dialog id="cart" aria-label="Giỏ hàng"><div class="sheet">
+  <div class="ch"><h3>Giỏ hàng<small id="csum"></small></h3><button id="close" aria-label="Đóng">✕</button></div>
+  <div id="items"></div>
+  <form class="cf" id="cf" novalidate>
+    <div class="total"><span>Tổng cộng</span><span class="price" id="total"></span></div>
+    <div class="fields">
+      <label>Tên của bạn <input id="fTen" autocomplete="name" maxlength="80" required></label>
+      <label>Zalo / Số điện thoại / Email <input id="fLienHe" autocomplete="tel" maxlength="120" required></label>
+      <label>Email nhận hàng <span class="opt">(không bắt buộc)</span> <input id="fEmail" type="email" autocomplete="email" maxlength="120"></label>
+      <label>Ghi chú cho shop <textarea id="fGhiChu" rows="2" maxlength="1000" placeholder="Mô tả ý tưởng, link nguyên liệu, yêu cầu riêng…"></textarea></label>
+    </div>
+    <p class="loi" id="loiDat" hidden></p>
+    <button class="btn solid" id="thanhToan" type="submit">Thanh toán chuyển khoản →</button>
+    <p class="fine">Bấm thanh toán, hệ thống tạo mã đơn và mã QR. Quét QR bằng app ngân hàng, tiền vào là đơn tự chốt trong vài giây.</p>
+  </form>
+</div></dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<script>
+// Bắt buộc chạy TRƯỚC app.js: nếu mở bằng file:// hoặc app.js không tải được,
+// người xem phải thấy lý do thay vì một trang trắng.
+(function () {
+  function baoLoi(tieuDe, chiTiet) {
+    var vung = document.getElementById('loi-ha-tang');
+    if (!vung) return;
+    vung.hidden = false;
+    vung.style.cssText = 'max-width:640px;margin:80px auto;padding:24px;border:1px solid #3a2b52;border-radius:18px;background:#15132b;font:15px/1.65 system-ui,sans-serif;color:#f3f1ff';
+    vung.innerHTML =
+      '<h1 style="font-size:22px;margin:0 0 10px">' + tieuDe + '</h1>' +
+      '<p style="margin:0 0 12px;color:#a5a1c9">' + chiTiet + '</p>' +
+      '<pre style="background:#0b0a1a;border:1px solid #2c2950;border-radius:10px;padding:12px;font-size:13px;overflow-x:auto;color:#7ee7ff">' +
+      'cd "D:\\! OGen"\n.\\start.bat\n\nm\u1edf http://localhost:8800   (http, kh\u00f4ng https)' +
+      '</pre>';
+    var main = document.querySelector('main');
+    if (main) main.style.display = 'none';
+    var hero = document.querySelector('.hero');
+    if (hero) hero.style.display = 'none';
+    var rib = document.querySelector('.ribbon');
+    if (rib) rib.style.display = 'none';
+  }
+
+  if (location.protocol === 'file:') {
+    baoLoi(
+      'Đang mở tệp trực tiếp, không qua máy chủ',
+      'Trang này cần máy chủ để lấy danh mục hàng và tạo đơn. Mở bằng <b>file://</b> thì giỏ hàng và thanh toán không thể chạy — đây là lý do trang trống.',
+    );
+    return;
+  }
+
+  // app.js là module: nếu nó chết vì 404/500/CSP, sự kiện "error" trên window
+  // sẽ bắt được và ta nói ra thay vì để trang trắng.
+  window.addEventListener('error', function (e) {
+    var dich = e.target;
+    if (dich && dich.tagName === 'SCRIPT') {
+      baoLoi('Không tải được mã giao diện', 'Máy chủ trả lỗi cho <code>/app.js</code>. Kiểm log cửa sổ chạy server.');
+    }
+  }, true);
+
+  // Lưới an toàn: sau 6 giây mà vẫn chưa có thẻ hàng nào thì nói lý do có thể.
+  setTimeout(function () {
+    if (document.querySelector('.card')) return;
+    if (!document.getElementById('loi-ha-tang').hidden) return;
+    baoLoi(
+      'Chưa tải được hàng hoá',
+      'Máy chủ không trả về danh mục. Thường là do server chưa chạy, hoặc bạn mở sai cổng. Kiểm cửa sổ chạy <code>start.bat</code> — dòng thứ hai in ra URL phải mở.',
+    );
+  }, 6000);
+})();
+</script>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
