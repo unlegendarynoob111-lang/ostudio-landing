@@ -70,8 +70,14 @@ export function docCauHinh(goc) {
       token: lay('TELEGRAM_BOT_TOKEN', ''),
       chatId: lay('TELEGRAM_CHAT_ID', ''),
     },
+    // Hai nhà cung cấp riêng: OVoice cho giọng đọc, OVeo3 cho video. Không dùng
+    // một URL chung vì hai hệ thống hỏng độc lập — gộp lại thì một cái chết kéo
+    // theo cái kia và không biết cái nào hỏng.
     nhaCungCap: {
-      loai: lay('OWAY_PROVIDER', String(tuTep.nhaCungCap?.loai ?? 'mock')),
+      cheDo: lay('OWAY_PROVIDER', String(tuTep.nhaCungCap?.cheDo ?? 'mock')),
+      timeout: lay('OWAY_PROVIDER_TIMEOUT_MS', ''),
+      // `nhaCungCap` ở đây là cấu hình thô; lib/nha-cung-cap.mjs đọc env trực tiếp
+      // nên chỉ cần chuyển tiếp. Giữ cả `url`/`key` cũ để không vỡ cấu hình đã lưu.
       url: lay('OWAY_PROVIDER_URL', String(tuTep.nhaCungCap?.url ?? '')),
       key: lay('OWAY_PROVIDER_KEY', String(tuTep.nhaCungCap?.key ?? '')),
     },

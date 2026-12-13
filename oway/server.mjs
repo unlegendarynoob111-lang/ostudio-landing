@@ -14,7 +14,7 @@ import { docCauHinh } from './lib/cau-hinh.mjs';
 import { napEnv } from './lib/nap-env.mjs';
 import { taoDanhMuc } from './lib/danh-muc.mjs';
 import { taoKho } from './lib/kho.mjs';
-import { taoNhaCungCap } from './lib/nha-cung-cap.mjs';
+import { taoNhaCungCap, cauHinhNhaCungCap } from './lib/nha-cung-cap.mjs';
 import { taoGiaoHang } from './lib/giao-hang.mjs';
 import { taoAdminAuth } from './lib/admin-auth.mjs';
 import { docKhoaRieng, khoaCongKhaiTuRieng } from './lib/license.mjs';
@@ -34,12 +34,7 @@ const kho = taoKho({ thuMuc: thuMucDuLieu, soSerialDau: cfg.serialDau });
 const priv = docKhoaRieng(cfg.license.privateKey);
 const pubPem = cfg.license.publicKey || khoaCongKhaiTuRieng(priv);
 
-const nhaCungCap = taoNhaCungCap({
-  loai: cfg.nhaCungCap.loai,
-  url: cfg.nhaCungCap.url,
-  key: cfg.nhaCungCap.key,
-  sanSang: cfg.nhaCungCap.loai !== 'http' || Boolean(cfg.nhaCungCap.url),
-});
+const nhaCungCap = taoNhaCungCap(cauHinhNhaCungCap(process.env));
 
 const adminAuth = taoAdminAuth({
   secret: cfg.phienSecret,
@@ -187,6 +182,15 @@ const laChayTrucTiep = process.argv[1]
   && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 
 if (laChayTrucTiep) server.listen(cfg.cong, () => {
+  // In rõ nhà cung cấp NÀO đã nối: OVoice và OVeo3 hỏng độc lập, nên "đã nối
+  // nhà cung cấp" là câu trả lời vô nghĩa nếu không nói cái nào.
+  function motaNhaCungCap() {
+    if (nhaCungCap.ten === 'mock') return 'mock (chưa nối thật)';
+    const c = cauHinhNhaCungCap(process.env).nhaCungCap;
+    const phan = Object.entries(c).map(([k, v]) => `${v.ten} ${v.bat ? '✓' : '—'}`);
+    return phan.join(' · ');
+  }
+
   const diaChi = Object.values(os.networkInterfaces())
     .flat()
     .find((x) => x && x.family === 'IPv4' && !x.internal)?.address;
@@ -198,7 +202,7 @@ if (laChayTrucTiep) server.listen(cfg.cong, () => {
     `  cấu hình ${envNap.tep ? `.env (${envNap.daNap} biến)` : 'chỉ env — chưa có .env'}`,
     `  shop ${cfg.moBan ? 'MỞ' : 'ĐÓNG'} · thanh toán ${tpbank.checkoutEnabled && !cfg.khoaThanhToanTay ? 'BẬT' : 'TẮT'}`,
     `  tiền tố ${tpbank.tienTo} · TPBank ${tpbank.bankBin}/${tpbank.soTaiKhoan || '(chưa đặt STK)'}`,
-    `  nhà cung cấp ${nhaCungCap.ten}${nhaCungCap.sanSang ? '' : ' (CHƯA CẤU HÌNH)'}`,
+    `  nhà cung cấp ${motaNhaCungCap()}`,
     `  license ${priv ? 'có khoá ký' : 'THIẾU KHOÁ KÝ'}`,
     `  admin ${adminAuth.bat ? `bật (${adminAuth.coGoogle ? 'google' : ''}${adminAuth.coGoogle && adminAuth.coMatKhau ? '+' : ''}${adminAuth.coMatKhau ? 'mật khẩu' : ''})` : 'TẮT — thiếu OWAY_SESSION_SECRET hoặc cách đăng nhập'}`,
   ];

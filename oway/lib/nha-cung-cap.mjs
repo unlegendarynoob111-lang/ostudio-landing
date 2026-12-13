@@ -1,52 +1,80 @@
-// Cầu nối sang nhà cung cấp AI phía sau (API của bạn).
+// Định tuyến sang NHIỀU nhà cung cấp, mỗi nhóm hàng một nơi.
 //
-// Nguyên tắc: OWay KHÔNG biết nhà cung cấp là ai. Nó nói một hợp đồng nhỏ:
-//   - taoViec(mon, hoSo)  → { ok, viecId, ketQua?, loi? }
-//   - kiemViec(viecId)    → { ok, xong, thatBai?, ketQua?, loi? }
-// Hai hình dạng nhà cung cấp được hỗ trợ, chọn bằng env OWAY_PROVIDER:
+// Vì sao không dùng một URL duy nhất: OVoice tạo giọng đọc, OVeo3 tạo video.
+// Hai hệ thống khác nhau, hợp đồng khác nhau, hỏng độc lập. Gộp chúng vào một
+// cầu nối nghĩa là một cái chết kéo theo cái kia, và không ai biết cái nào hỏng.
 //
-//   mock    — chạy được ngay, không cần gì. Trả kết quả giả sau vài giây để
-//             luyện luồng đơn → trả tiền → giao. Mặc định ở máy dev.
-//   http    — POST JSON tới OWAY_PROVIDER_URL, kèm Bearer OWAY_PROVIDER_KEY.
-//             Đây là chỗ cắm API thật của bạn.
+// Cách chọn nhà cung cấp cho một món: theo `danhMuc` của món trong catalog.json,
+// hoặc theo một trường `nhaCungCap` ghi đè ngay trên món đó (linh hoạt hơn khi
+// sau này có món trộn, ví dụ "ảnh thành video" cần cả hai).
 //
-// Hợp đồng HTTP (chỉ cần đúng chừng này):
-//   POST {OWAY_PROVIDER_URL}/jobs
-//     { id: "oway-<ma>-<monId>", kind: "video|image|tts|edit|tool", productId, quantity,
-//       prompt, orderCode, callbackUrl? }
-//   → 200 { id } | { jobId } | { id, status: "done", result: [...] }
-//   GET {OWAY_PROVIDER_URL}/jobs/<id>
-//     → 200 { status: "queued|running|done|failed", result?, error? }
+// Cấu hình (env):
+//   OWAY_PROVIDER=mock              → tất cả dùng mock (máy dev)
+//   OWAY_PROVIDER=that              → dùng các nhà cung cấp thật bên dưới
+//   OVOICE_URL / OVOICE_KEY         → OVoice (TTS)
+//   OVEO3_URL / OVEO3_KEY           → OVeo3 (video)
+//   OWAY_PROVIDER_TIMEOUT_MS        → timeout mỗi lời gọi (mặc định 15000)
 //
-// Mọi lời gọi đều có timeout và KHÔNG ném lỗi ra ngoài: một nhà cung cấp chết
-// không được làm sập trang bán hàng. Kết quả là giá trị, không phải exception.
+// Nhóm nào chưa cấu hình thì TỰ ĐỘNG chuyển sang "chờ giao tay" thay vì làm hỏng
+// đơn: khách đã trả tiền, việc của shop là giao, không phải trả lại vì API chưa
+// nối. Đó là lý do `sanSang` được kiểm THEO TỪNG MÓN chứ không phải toàn cục.
+
 import crypto from 'node:crypto';
 
-const TIMEOUT_MS = 15_000;
+const TIMEOUT_MAC_DINH = 15_000;
 
-function kindCua(mon) {
+// Mỗi nhà cung cấp một hình dạng lời gọi riêng. Bảng này là chỗ duy nhất biết
+// sự khác nhau giữa chúng — thêm nhà cung cấp mới = thêm một mục ở đây.
+const LOAI_VIEC = {
+  tts: 'tts',
+  video: 'video',
+  image: 'image',
+  edit: 'edit',
+  tool: 'tool',
+  service: 'service',
+};
+
+/**
+ * Nhóm hàng → loại việc. Khớp theo `danhMuc` trong catalog.
+ * Không khớp gì thì trả `service` để đơn rơi về giao tay, không đoán bừa.
+ */
+export function loaiViecCua(mon) {
+  const ghiDe = String(mon?.nhaCungCap ?? '').trim().toLowerCase();
+  if (ghiDe && LOAI_VIEC[ghiDe]) return LOAI_VIEC[ghiDe];
+
   const dm = String(mon?.danhMuc ?? '').toLowerCase();
+  if (dm.includes('giọng') || dm.includes('giong') || dm.includes('tts')) return 'tts';
   if (dm.includes('video')) return 'video';
-  if (dm.includes('ảnh') || dm.includes('anh')) return 'image';
-  if (dm.includes('giọng') || dm.includes('giong')) return 'tts';
-  if (dm.includes('edit')) return 'edit';
+  if (dm.includes('ảnh') || dm.includes('anh') || dm.includes('hình')) return 'image';
+  if (dm.includes('edit') || dm.includes('dựng') || dm.includes('dung')) return 'edit';
   if (dm.includes('tool')) return 'tool';
   return 'service';
 }
 
 export function cauHinhNhaCungCap(env = process.env) {
-  const loai = String(env.OWAY_PROVIDER ?? 'mock').trim().toLowerCase();
-  const url = String(env.OWAY_PROVIDER_URL ?? '').trim().replace(/\/+$/, '');
-  const key = String(env.OWAY_PROVIDER_KEY ?? '').trim();
+  const cheDo = String(env.OWAY_PROVIDER ?? 'mock').trim().toLowerCase();
+  const timeout = Math.max(3000, Number(env.OWAY_PROVIDER_TIMEOUT_MS) || TIMEOUT_MAC_DINH);
+
+  const doc = (tienTo) => ({
+    url: String(env[`${tienTo}_URL`] ?? '').trim().replace(/\/+$/, ''),
+    key: String(env[`${tienTo}_KEY`] ?? '').trim(),
+  });
+
+  const ov = doc('OVOICE');
+  const veo = doc('OVEO3');
+
   return {
-    loai: loai === 'http' ? 'http' : 'mock',
-    url,
-    key,
-    sanSang: loai !== 'http' || Boolean(url),
+    cheDo: cheDo === 'that' ? 'that' : 'mock',
+    timeout,
+    // Chỉ nhận https:// trừ loopback: API này mang prompt và dữ liệu khách.
+    nhaCungCap: {
+      tts: { ten: 'OVoice', ...ov, bat: /^https:\/\//i.test(ov.url) || /^http:\/\/(?:127\.0\.0\.1|localhost)/i.test(ov.url) },
+      video: { ten: 'OVeo3', ...veo, bat: /^https:\/\//i.test(veo.url) || /^http:\/\/(?:127\.0\.0\.1|localhost)/i.test(veo.url) },
+    },
   };
 }
 
-async function goiJson(url, { method = 'GET', key, body, timeout = TIMEOUT_MS } = {}) {
+async function goiJson(url, { method = 'GET', key, body, timeout } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
   try {
@@ -62,11 +90,7 @@ async function goiJson(url, { method = 'GET', key, body, timeout = TIMEOUT_MS } 
     });
     const text = await resp.text();
     let json = null;
-    try {
-      json = text ? JSON.parse(text) : null;
-    } catch {
-      json = null;
-    }
+    try { json = text ? JSON.parse(text) : null; } catch { json = null; }
     if (!resp.ok) {
       return { ok: false, loi: `HTTP ${resp.status}${json?.error ? `: ${json.error}` : ''}`, http: resp.status };
     }
@@ -78,12 +102,62 @@ async function goiJson(url, { method = 'GET', key, body, timeout = TIMEOUT_MS } 
   }
 }
 
+/** Một nhà cung cấp HTTP, dùng chung hợp đồng hai bước (tạo việc / hỏi việc). */
+function taoHttp(cauHinh, timeout, log) {
+  return {
+    bat: cauHinh.bat,
+    async taoViec({ ma, mon, loai, ghiChu, khach, soLuong }) {
+      const kq = await goiJson(`${cauHinh.url}/jobs`, {
+        method: 'POST',
+        key: cauHinh.key,
+        timeout,
+        body: {
+          id: `oway-${ma}-${mon.id}`,
+          kind: loai,
+          productId: mon.id,
+          productName: mon.ten,
+          quantity: soLuong,
+          orderCode: ma,
+          prompt: String(ghiChu ?? '').slice(0, 4000),
+          ...(khach?.email ? { customer: { email: khach.email } } : {}),
+        },
+      });
+      if (!kq.ok) return { ok: false, loi: kq.loi };
+
+      const id = kq.json?.id ?? kq.json?.jobId ?? kq.json?.data?.id;
+      if (kq.json?.status === 'done') {
+        return { ok: true, viecId: id ?? null, xong: true, ketQua: kq.json.result ?? [] };
+      }
+      if (!id) return { ok: false, loi: 'nhà cung cấp không trả job id' };
+      return { ok: true, viecId: String(id) };
+    },
+
+    async kiemViec(viecId) {
+      const kq = await goiJson(`${cauHinh.url}/jobs/${encodeURIComponent(viecId)}`, {
+        key: cauHinh.key, timeout,
+      });
+      if (!kq.ok) return { ok: false, loi: kq.loi };
+      const st = String(kq.json?.status ?? '').toLowerCase();
+      if (['done', 'completed', 'success'].includes(st)) {
+        return { ok: true, xong: true, ketQua: kq.json.result ?? kq.json.outputs ?? [] };
+      }
+      if (['failed', 'error', 'canceled'].includes(st)) {
+        return { ok: true, xong: true, thatBai: true, loi: kq.json.error ?? st };
+      }
+      return { ok: true, xong: false };
+    },
+  };
+}
+
 export function taoNhaCungCap(cfg, { log = console } = {}) {
-  if (cfg.loai === 'mock') {
+  // ── Mock: chạy được ngay, không cần gì. Dùng ở máy dev và để luyện luồng. ──
+  if (cfg.cheDo === 'mock') {
     const viec = new Map();
     return {
       ten: 'mock',
       sanSang: true,
+      // Mock luôn "sẵn sàng" cho mọi loại: không có gì để cấu hình.
+      sanSangCho: () => true,
       async taoViec({ ma, mon }) {
         const id = `mock-${ma}-${mon.id}-${crypto.randomBytes(4).toString('hex')}`;
         viec.set(id, Date.now() + 4000);
@@ -97,47 +171,51 @@ export function taoNhaCungCap(cfg, { log = console } = {}) {
         return {
           ok: true,
           xong: true,
-          ketQua: [`(mock) ${String(viecId).split('-').slice(0, 2).join('-')} đã tạo xong — dữ liệu giả để luyện luồng`],
+          ketQua: [`(mock) đã tạo xong — dữ liệu giả để luyện luồng`],
         };
       },
     };
   }
 
+  // ── Thật: mỗi loại một nhà cung cấp riêng ──
+  const bao = {};
+  for (const [loai, ch] of Object.entries(cfg.nhaCungCap)) {
+    bao[loai] = taoHttp(ch, cfg.timeout, log);
+  }
+
   return {
-    ten: 'http',
-    sanSang: cfg.sanSang,
-    async taoViec({ ma, mon, ghiChu, khach, soLuong }) {
-      const kq = await goiJson(`${cfg.url}/jobs`, {
-        method: 'POST',
-        key: cfg.key,
-        body: {
-          id: `oway-${ma}-${mon.id}`,
-          kind: kindCua(mon),
-          productId: mon.id,
-          productName: mon.ten,
-          quantity: soLuong,
-          orderCode: ma,
-          prompt: String(ghiChu ?? '').slice(0, 4000),
-          customer: khach?.email ? { email: khach.email } : undefined,
-        },
-      });
-      if (!kq.ok) return { ok: false, loi: kq.loi };
-      const id = kq.json?.id ?? kq.json?.jobId ?? kq.json?.data?.id;
-      if (kq.json?.status === 'done') return { ok: true, viecId: id ?? null, xong: true, ketQua: kq.json.result };
-      if (!id) return { ok: false, loi: 'nhà cung cấp không trả job id' };
-      return { ok: true, viecId: String(id) };
+    ten: 'that',
+    sanSang: Object.values(bao).some((x) => x.bat),
+    /**
+     * Món này có nhà cung cấp tự động chưa? Trả về `false` nghĩa là đơn phải
+     * rơi về "chờ giao tay" — KHÔNG phải lỗi, mà là chưa nối.
+     */
+    sanSangCho(mon) {
+      const loai = loaiViecCua(mon);
+      const ncc = bao[loai];
+      return Boolean(ncc?.bat);
     },
-    async kiemViec(viecId) {
-      const kq = await goiJson(`${cfg.url}/jobs/${encodeURIComponent(viecId)}`, { key: cfg.key });
-      if (!kq.ok) return { ok: false, loi: kq.loi };
-      const st = String(kq.json?.status ?? '').toLowerCase();
-      if (['done', 'completed', 'success'].includes(st)) {
-        return { ok: true, xong: true, ketQua: kq.json.result ?? kq.json.outputs ?? [] };
+    async taoViec({ ma, mon, ghiChu, khach, soLuong }) {
+      const loai = loaiViecCua(mon);
+      const ncc = bao[loai];
+      if (!ncc?.bat) {
+        // Thiếu nhà cung cấp cho nhóm này: báo rõ để tầng trên chuyển sang giao
+        // tay, thay vì gọi vào một URL rỗng rồi nuốt lỗi.
+        return { ok: false, loi: `chưa nối nhà cung cấp cho nhóm "${loai}"`, chuaNoi: true };
       }
-      if (['failed', 'error', 'canceled'].includes(st)) {
-        return { ok: true, xong: true, thatBai: true, loi: kq.json.error ?? st };
+      return ncc.taoViec({ ma, mon, loai, ghiChu, khach, soLuong });
+    },
+    async kiemViec(viecId, mon) {
+      // Việc thuộc nhà cung cấp nào thì hỏi nhà cung cấp đó. Nếu không biết
+      // (đơn cũ), thử lần lượt các nhà cung cấp đang bật.
+      const loai = mon ? loaiViecCua(mon) : null;
+      if (loai && bao[loai]?.bat) return bao[loai].kiemViec(viecId);
+      for (const ncc of Object.values(bao)) {
+        if (!ncc.bat) continue;
+        const kq = await ncc.kiemViec(viecId);
+        if (kq.ok) return kq;
       }
-      return { ok: true, xong: false };
+      return { ok: false, loi: 'không rõ việc thuộc nhà cung cấp nào' };
     },
   };
 }

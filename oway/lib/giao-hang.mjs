@@ -89,19 +89,24 @@ export function taoGiaoHang({ kho, nhaCungCap, license, log = console, onCanhBao
       }
 
       // 2) Món tự động: đẩy sang nhà cung cấp.
+      // Kiểm THEO TỪNG MÓN chứ không phải toàn cục: có thể đã nối OVoice mà chưa
+      // nối OVeo3. Nhóm nào chưa nối thì đơn rơi về giao tay — khách đã trả tiền,
+      // việc của shop là giao, không phải trả lại vì API chưa cấu hình xong.
       const monTuDong = hienTai.mon.filter((m) => m.kieuGiao === 'tu-dong' && !m.license);
       if (monTuDong.length) {
-        if (!nhaCungCap?.sanSang) {
+        const chuaNoi = monTuDong.filter((m) => !nhaCungCap?.sanSangCho?.(m));
+        if (chuaNoi.length) {
+          const dsTen = chuaNoi.map((m) => m.ten).join(', ');
           kho.capNhatDon(hienTai.ma, {
             trangThai: 'cho-giao',
-            loiGiao: 'Nhà cung cấp AI chưa được cấu hình (OWAY_PROVIDER_URL).',
+            loiGiao: `Chưa nối nhà cung cấp cho: ${dsTen}.`,
           }, 'cho-giao');
           onCanhBao({
-            khoa: 'thieu-nha-cung-cap',
+            khoa: `thieu-nha-cung-cap:${hienTai.ma}`,
             loai: 'giao-hang',
             mucDo: 'nghiem-trong',
-            tieuDe: 'Đơn tự động đã trả tiền nhưng chưa nối nhà cung cấp',
-            chiTiet: `Đơn ${hienTai.ma}. Đặt OWAY_PROVIDER=http và OWAY_PROVIDER_URL để tự giao.`,
+            tieuDe: 'Đơn đã trả tiền nhưng chưa nối nhà cung cấp cho món này',
+            chiTiet: `Đơn ${hienTai.ma}: ${dsTen}. Cần OVOICE_URL hoặc OVEO3_URL tuỳ nhóm hàng.`,
             maDon: hienTai.ma,
           });
           return;
@@ -130,6 +135,9 @@ export function taoGiaoHang({ kho, nhaCungCap, license, log = console, onCanhBao
           viec.push({
             monId: mon.id,
             ten: mon.ten,
+            // Lưu nhóm hàng cùng việc: khi hỏi lại kết quả phải biết việc này
+            // thuộc OVoice hay OVeo3, nếu không sẽ hỏi sai nhà cung cấp.
+            danhMuc: mon.danhMuc,
             viecId: kq.viecId ?? null,
             xong: Boolean(kq.xong),
             ketQua: kq.ketQua ?? [],
@@ -172,7 +180,7 @@ export function taoGiaoHang({ kho, nhaCungCap, license, log = console, onCanhBao
       let conCho = false;
       for (const v of viec) {
         if (v.xong || !v.viecId) continue;
-        const kq = await nhaCungCap.kiemViec(v.viecId);
+        const kq = await nhaCungCap.kiemViec(v.viecId, v.mon || { danhMuc: v.danhMuc });
         if (!kq.ok) {
           conCho = true;
           continue;
