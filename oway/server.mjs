@@ -15,6 +15,7 @@ import { napEnv } from './lib/nap-env.mjs';
 import { taoDanhMuc } from './lib/danh-muc.mjs';
 import { taoKho } from './lib/kho.mjs';
 import { taoNhaCungCap, cauHinhNhaCungCap } from './lib/nha-cung-cap.mjs';
+import { taoKhoMau } from './lib/mau-giong.mjs';
 import { taoGiaoHang } from './lib/giao-hang.mjs';
 import { taoAdminAuth } from './lib/admin-auth.mjs';
 import { taoKhachAuth, cauHinhKhachGoogle } from './lib/khach-auth.mjs';
@@ -132,6 +133,14 @@ const thanhToan = startThueApiBank({
 
 giaoHang.batDau();
 
+// Mẫu nghe thử: sinh một lần mỗi giọng rồi giữ trên đĩa. Khách bấm thử nhiều
+// lần không tốn thêm tiền, và mẫu sống qua restart.
+const mauGiong = taoKhoMau({
+  thuMuc: path.join(THU_MUC_KET_QUA, 'mau-giong'),
+  nhaCungCap,
+  log: console,
+});
+
 const router = taoRouter({
   goc,
   cfg,
@@ -146,6 +155,7 @@ const router = taoRouter({
   bamIp: (ip) => bamIp(ip, cfg.phienSecret),
   tpbank,
   thuMucKetQua: THU_MUC_KET_QUA,
+  mauGiong,
 });
 
 const server = cfg.tlsCert && cfg.tlsKey

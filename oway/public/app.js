@@ -124,9 +124,28 @@ function veFooter() {
 function renderTatCa() {
   const vungLoi = document.getElementById('loi-ha-tang');
   if (vungLoi) vungLoi.hidden = true;
-  veModel(); veCho(); vePlans(); veFaq(); veFooter(); veGiong();
+  veModel(); veCho(); vePlans(); veFaq(); veFooter(); veGiong(); veRibbon();
   tabs(); render();
   watch();
+}
+
+/**
+ * Dải chữ chạy dưới hero.
+ *
+ * Không có dòng này thì `.ribbon` là phần tử rỗng: CSS vẫn vẽ `border-block`
+ * và `background` của nó, nên trang hiện một cặp đường kẻ ngang vô nghĩa giữa
+ * màn hình — đúng thứ đã thấy trên production.
+ */
+function veRibbon() {
+  const dich = document.getElementById('ribbon');
+  if (!dich) return;
+  const chu = ['Video từ chữ', 'Ảnh sản phẩm', 'Giọng đọc tiếng Việt',
+    'Nhân vật AI', 'Tool tự động', 'Dựng video trọn gói', 'Landing page'];
+  // Lặp hai lần: `animation:run` dịch -50% nên cần bản sao để vòng lặp liền mạch.
+  dich.innerHTML = chu.map((x) => `<span>${esc(x)}</span>`).join('') + chu.map((x) => `<span>${esc(x)}</span>`).join('');
+  // Rỗng thì ẩn cả khối, không để lại hai đường kẻ.
+  const khung = dich.closest('.ribbon');
+  if (khung) khung.hidden = chu.length === 0;
 }
 
 // ---------- Giỏ hàng ----------
@@ -333,16 +352,20 @@ $('#go').onclick = () => {
   $('#cho').scrollIntoView();
 };
 
-// ---------- Nghe thử bằng chính giọng của shop ----------
+// ---------- Nghe thử: chọn giọng rồi nghe MẪU có sẵn ----------
+//
+// Không có ô nhập câu: mỗi lần sinh là một lần trả tiền cho nhà cung cấp, và
+// khách chỉ cần biết giọng nghe thế nào. Máy chủ giữ mẫu trên đĩa nên lần thứ
+// hai trở đi không tốn gì.
 
 let audioThu = null;
 let talking = false;
 function doneTalking() {
   talking = false;
-  $('#play').textContent = '▶ Nghe thử';
+  $('#play').textContent = '▶ Nghe mẫu';
 }
 
-/** Đổ 83 giọng Việt vào ô chọn. Nhóm theo giới tính + vùng cho dễ tìm. */
+/** Đổ 83 giọng Việt vào ô chọn. Nhóm theo giới tính, nhãn kèm vùng. */
 function veGiong() {
   const sel = $('#giongChon');
   if (!sel) return;
@@ -366,46 +389,43 @@ function veGiong() {
     .filter(([, v]) => v.length)
     .map(([k, v]) => `<optgroup label="${k}">${v.map((g) => `<option value="${esc(g.id)}">${esc(nhan(g))}</option>`).join('')}</optgroup>`)
     .join('');
-  // Mặc định: giọng đầu của món giọng đọc trong catalog
+  // Mặc định: giọng của món giọng đọc trong catalog
   const macDinh = (HANG.sanPham || []).find((p) => p.danhMuc === 'Giọng nói')?.giong;
   if (macDinh && ds.some((g) => g.id === macDinh)) sel.value = macDinh;
 }
 
 $('#play').onclick = async () => {
   if (talking) {
-    // Đang phát: dừng
     if (audioThu) { audioThu.pause(); audioThu = null; }
     doneTalking();
     return;
   }
-  const chu = String($('#say').value ?? '').trim().slice(0, 200);
-  if (chu.length < 2) { $('#vnote').textContent = 'Gõ một câu ngắn để nghe thử.'; return; }
   const giong = $('#giongChon')?.value || '';
+  if (!giong) { $('#vnote').textContent = 'Chọn một giọng trước.'; return; }
 
   const nut = $('#play');
   nut.disabled = true;
-  nut.textContent = 'Đang tạo…';
-  $('#vnote').textContent = 'Đang gọi dịch vụ đọc…';
+  nut.textContent = 'Đang tải…';
+  $('#vnote').textContent = 'Đang lấy mẫu…';
   try {
-    const r = await fetch('/api/nghe-thu', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chu, giong }),
-    });
+    const r = await fetch(`/api/nghe-thu?giong=${encodeURIComponent(giong)}`);
     const j = await r.json();
     if (!r.ok || !j.url) throw new Error(j.loi || `Lỗi ${r.status}`);
     audioThu = new Audio(j.url);
-    audioThu.onended = () => { doneTalking(); if (audioThu) { audioThu = null; } };
+    audioThu.onended = () => { doneTalking(); audioThu = null; };
     await audioThu.play();
     talking = true;
     nut.textContent = '■ Dừng';
-    $('#vnote').textContent = 'Đây là giọng thật sẽ dùng cho đơn của bạn.';
+    // Nói rõ mẫu mới sinh hay lấy từ kho — để người vận hành biết chi phí.
+    $('#vnote').textContent = j.moi
+      ? 'Mẫu vừa tạo cho giọng này. Lần sau nghe lại sẽ không tốn thêm.'
+      : 'Mẫu có sẵn của giọng này.';
     kick();
   } catch (e) {
-    $('#vnote').textContent = e.message || 'Không tạo được bản thử.';
+    $('#vnote').textContent = e.message || 'Không lấy được mẫu.';
   } finally {
     nut.disabled = false;
-    if (!talking) nut.textContent = '▶ Nghe thử';
+    if (!talking) nut.textContent = '▶ Nghe mẫu';
   }
 };
 

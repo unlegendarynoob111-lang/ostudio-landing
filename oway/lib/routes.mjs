@@ -20,7 +20,7 @@ const HAN_TAO_DON = 20 * 1000;
 export function taoRouter(deps) {
   const {
     goc, cfg, danhMuc, kho, adminAuth, khachAuth, thanhToan, giaoHang, nhaCungCap, license, bamIp, tpbank,
-    thuMucKetQua,
+    thuMucKetQua, mauGiong,
   } = deps;
 
   const thuMucCongKhai = path.join(goc, 'public');
@@ -552,32 +552,24 @@ export function taoRouter(deps) {
 
       if (p === '/api/cau-hinh' && method === 'GET') return await apiCauHinh(req, res);
 
-    // Nghe thử giọng: đọc một câu ngắn rồi trả MP3. Đây là đường TIÊU TIỀN của
-    // shop (mỗi lần gọi là một lần trả cho OVoice), nên chặn chặt: câu ngắn, giới
-    // hạn theo IP, và không cho chọn model tuỳ ý.
-    if (p === '/api/nghe-thu' && method === 'POST') {
+    // Nghe thử: trả MẪU CỐ ĐỊNH của giọng, sinh một lần rồi cache trên đĩa.
+    // Không đọc câu khách gõ: mỗi lần gọi là một lần trả tiền cho OVoice, và
+    // hàng trăm khách bấm thử là hàng trăm lần trả cho cùng một câu.
+    if (p === '/api/nghe-thu' && method === 'GET') {
+      const giong = String(url.searchParams.get('giong') ?? '').trim();
+      if (!giong) return guiJson(res, 400, { loi: 'thiếu giọng' });
       if (!nhaCungCap.sanSangCho?.({ danhMuc: 'Giọng nói' })) {
         return guiJson(res, 503, { loi: 'Chưa bật đọc thử.' });
       }
       const ipThu = clientIp(req.headers, req.socket.remoteAddress, proxy);
-      if (!hanNgheThu(bamIp(ipThu))) {
-        return guiJson(res, 429, { loi: 'Thử quá nhiều lần — chờ vài phút.' });
+      // Chỉ giới hạn khi phải SINH mẫu (tốn tiền). Mẫu đã có thì trả free — khách
+      // nghe lại vài lần là chuyện bình thường.
+      if (!mauGiong.daCo(giong) && !hanNgheThu(bamIp(ipThu))) {
+        return guiJson(res, 429, { loi: 'Thử quá nhiều giọng mới — chờ vài phút.' });
       }
-      const body = await docJson(req, 4 * 1024);
-      const chu = String(body.chu ?? '').trim().slice(0, 200);
-      if (chu.length < 2) return guiJson(res, 400, { loi: 'Câu thử quá ngắn.' });
-      const giong = String(body.giong ?? '').slice(0, 64);
-
-      const kq = await nhaCungCap.taoViec({
-        ma: 'THU',
-        mon: { id: 'thu-giong', ten: 'Nghe thử', danhMuc: 'Giọng nói', giong },
-        ghiChu: chu,
-        soLuong: 1,
-      });
-      if (!kq.ok || !kq.ketQua?.length) {
-        return guiJson(res, 502, { loi: kq.loi || 'Không tạo được bản thử.' });
-      }
-      return guiJson(res, 200, { ok: true, url: kq.ketQua[0] });
+      const kq = await mauGiong.layMau(giong);
+      if (!kq.ok) return guiJson(res, 502, { loi: kq.loi });
+      return guiJson(res, 200, { ok: true, url: kq.url, moi: kq.moi === true });
     }
 
     // ── Đăng nhập khách bằng Google ──
@@ -693,10 +685,21 @@ export function taoRouter(deps) {
       // vẫn đến từ URL.
       if (p.startsWith('/ket-qua/')) {
         const ten = p.slice('/ket-qua/'.length);
-        if (!/^[a-zA-Z0-9._-]{1,120}$/.test(ten)) return guiText(res, 400, 'Tên tệp không hợp lệ.');
-        const tep = path.join(thuMucKetQua, ten);
+        // `/ket-qua/mau-giong/<id>.mp3` là mẫu nghe thử, nằm trong thư mục con.
+        let goc = thuMucKetQua;
+        let tenTep = ten;
+        const m = /^mau-giong\/([a-zA-Z0-9_-]{1,64}\.mp3)$/.exec(ten);
+        if (m) {
+          goc = path.join(thuMucKetQua, 'mau-giong');
+          tenTep = m[1];
+        } else if (!/^[a-zA-Z0-9._-]{1,120}$/.test(ten)) {
+          return guiText(res, 400, 'Tên tệp không hợp lệ.');
+        }
+        const tep = path.join(goc, tenTep);
         if (!fs.existsSync(tep) || !fs.statSync(tep).isFile()) return guiText(res, 404, 'Không tìm thấy.');
-        const type = ten.endsWith('.mp4') ? 'video/mp4' : ten.endsWith('.mp3') ? 'audio/mpeg' : 'application/octet-stream';
+        const type = tenTep.endsWith('.mp4') ? 'video/mp4'
+          : tenTep.endsWith('.png') ? 'image/png'
+            : tenTep.endsWith('.jpg') ? 'image/jpeg' : 'audio/mpeg';
         const st = fs.statSync(tep);
         res.writeHead(200, {
           'Content-Type': type,
