@@ -17,7 +17,10 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:2px solid var(--ice);outline-offset:3px}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;padding-block:12px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;padding-block:12px;
+  /* Nền đục cho cả dải nav: `.links` nằm absolute bên trong, nên khi cuộn mà nền
+     trong suốt thì chữ của trang chạy xuyên qua và chồng lên link. */
+  background:var(--bg)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
 .bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 8px 0 14px;border-radius:99px;border:1px solid transparent;
   background:linear-gradient(rgba(17,15,36,.94),rgba(17,15,36,.94)) padding-box,
