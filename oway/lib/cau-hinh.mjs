@@ -62,6 +62,16 @@ export function docCauHinh(goc) {
       googleClientSecret: lay('GOOGLE_CLIENT_SECRET', ''),
       googleRedirectUri: lay('GOOGLE_REDIRECT_URI', `${mien}/api/admin/google/callback`),
     },
+    // Đăng nhập khách — dùng chung Google client với admin nếu không khai riêng.
+    // Redirect RIÊNG: cùng một redirect_uri cho hai vai là chỗ để phiên admin và
+    // phiên khách lẫn nhau khi ai đó sửa được state.
+    google: {
+      clientId: lay('GOOGLE_CLIENT_ID', ''),
+      clientSecret: lay('GOOGLE_CLIENT_SECRET', ''),
+      khachClientId: lay('GOOGLE_KHACH_CLIENT_ID', ''),
+      khachClientSecret: lay('GOOGLE_KHACH_CLIENT_SECRET', ''),
+      khachRedirectUri: lay('GOOGLE_KHACH_REDIRECT_URI', `${mien}/api/khach/google/callback`),
+    },
     license: {
       privateKey: lay('OWAY_LICENSE_PRIVATE_KEY', ''),
       publicKey: lay('OWAY_LICENSE_PUBLIC_KEY', ''),

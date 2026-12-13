@@ -17,6 +17,7 @@ import { taoKho } from './lib/kho.mjs';
 import { taoNhaCungCap, cauHinhNhaCungCap } from './lib/nha-cung-cap.mjs';
 import { taoGiaoHang } from './lib/giao-hang.mjs';
 import { taoAdminAuth } from './lib/admin-auth.mjs';
+import { taoKhachAuth, cauHinhKhachGoogle } from './lib/khach-auth.mjs';
 import { docKhoaRieng, khoaCongKhaiTuRieng } from './lib/license.mjs';
 import { thueApiBankConfig, startThueApiBank } from './lib/thueapibank.mjs';
 import { taoRouter } from './lib/routes.mjs';
@@ -46,6 +47,14 @@ const adminAuth = taoAdminAuth({
     clientSecret: cfg.admin.googleClientSecret,
     redirectUri: cfg.admin.googleRedirectUri,
   },
+});
+
+// Đăng nhập khách: cùng khoá ký phiên, nhưng payload `p:'khach'` và cookie tên
+// riêng, nên một cookie khách không bao giờ mở được /api/admin/*.
+const khachAuth = taoKhachAuth({
+  secret: cfg.phienSecret,
+  production: cfg.mien.startsWith('https://'),
+  google: cauHinhKhachGoogle(cfg),
 });
 
 const tpbank = thueApiBankConfig(process.env);
@@ -123,6 +132,7 @@ const router = taoRouter({
   danhMuc,
   kho,
   adminAuth,
+  khachAuth,
   thanhToan,
   giaoHang,
   nhaCungCap,

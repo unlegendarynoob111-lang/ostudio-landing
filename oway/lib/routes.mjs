@@ -19,7 +19,7 @@ const HAN_TAO_DON = 20 * 1000;
 
 export function taoRouter(deps) {
   const {
-    goc, cfg, danhMuc, kho, adminAuth, thanhToan, giaoHang, nhaCungCap, license, bamIp, tpbank,
+    goc, cfg, danhMuc, kho, adminAuth, khachAuth, thanhToan, giaoHang, nhaCungCap, license, bamIp, tpbank,
   } = deps;
 
   const thuMucCongKhai = path.join(goc, 'public');
@@ -170,6 +170,10 @@ export function taoRouter(deps) {
 
   async function apiCauHinh(req, res) {
     const tt = thanhToan.thongTin();
+    // Giao diện cần biết có bật đăng nhập không để hiện/ẩn nút. Không trả email
+    // hay `sub` ở đây — thông tin tài khoản chỉ lộ qua /api/khach/toi sau khi
+    // đã xác thực.
+    const khach = khachAuth?.phienTuReq(req) ?? null;
     guiJson(res, 200, {
       ten: cfg.ten,
       moBan: cfg.moBan,
@@ -186,6 +190,12 @@ export function taoRouter(deps) {
       },
       lienHe: cfg.lienHe,
       nhaCungCap: { sanSang: nhaCungCap.sanSang },
+      dangNhap: {
+        google: Boolean(khachAuth?.bat),
+        daDangNhap: Boolean(khach),
+        // Chỉ tên hiển thị để vẽ nút "Xin chào …"; email đầy đủ để ở endpoint riêng.
+        ten: khach?.ten ?? null,
+      },
     });
   }
 
@@ -203,6 +213,10 @@ export function taoRouter(deps) {
     const ten = String(khach.ten ?? '').trim();
     const lienHe = String(khach.lienHe ?? '').trim();
     const email = String(khach.email ?? '').trim();
+    // Đã đăng nhập thì gắn đơn vào `sub` của Google, không chỉ email: người dùng
+    // đổi email hiển thị vẫn thấy đơn cũ, và không ai nhận được đơn của người
+    // khác bằng cách khai đúng một địa chỉ email.
+    const phienKhach = khachAuth?.phienTuReq(req) ?? null;
     if (ten.length < 2) throw new LoiHttp(400, 'Cho shop biết tên bạn (tối thiểu 2 ký tự).');
     if (lienHe.length < 4 && !/^\S+@\S+\.\S+$/.test(email)) {
       throw new LoiHttp(400, 'Cho shop cách liên hệ: số điện thoại, Zalo, hoặc email.');
@@ -212,7 +226,15 @@ export function taoRouter(deps) {
     const don = kho.taoDon({
       mon: kq.mon,
       soTien: kq.soTien,
-      khach: { ten, lienHe, email },
+      khach: {
+        ten,
+        lienHe,
+        // Đăng nhập rồi thì lấy email của tài khoản, không lấy email khách gõ tay:
+        // hai người khai cùng một địa chỉ là chuyện có thật, và trùng email sẽ
+        // làm lẫn đơn khi tra theo email.
+        email: phienKhach?.email || email,
+        sub: phienKhach?.sub ?? null,
+      },
       ghiChu: String(body.ghiChu ?? '').trim().slice(0, 1000),
       nguon: 'web',
       ipHash: bamIp(ip),
@@ -336,6 +358,7 @@ export function taoRouter(deps) {
         'Set-Cookie': taoSetCookie(adminAuth.TEN_COOKIE, '', { maxAge: 0, secure: secureCookie }),
       });
     }
+
 
     if (p === '/api/admin/google/start' && req.method === 'GET') {
       if (!laHostAdmin(req) || !adminAuth.coGoogle) return guiJson(res, 404, { loi: 'Không tìm thấy.' });
@@ -505,6 +528,90 @@ export function taoRouter(deps) {
       if (p.startsWith('/api/admin/')) return await apiAdmin(req, res, url);
 
       if (p === '/api/cau-hinh' && method === 'GET') return await apiCauHinh(req, res);
+
+    // ── Đăng nhập khách bằng Google ──
+    // Chỉ có Google: không mật khẩu, không đăng ký, không email "quên mật khẩu".
+    // Mỗi tài khoản đăng nhập bằng Gmail của chính họ; đơn gắn vào `sub` của
+    // Google, nên đổi email hiển thị vẫn thấy đơn cũ.
+    if (p === '/api/khach/google/start' && req.method === 'GET') {
+      if (!khachAuth?.bat) return guiJson(res, 404, { loi: 'Chưa bật đăng nhập Google.' });
+      const { url: u, state } = batDauGoogle(
+        {
+          google: {
+            clientId: cfg.google.khachClientId,
+            clientSecret: cfg.google.khachClientSecret,
+            redirectUri: cfg.google.khachRedirectUri,
+          },
+        },
+        { mien: cfg.mien },
+      );
+      return guiJson(res, 200, { ok: true, url: u }, {
+        'Set-Cookie': taoSetCookie(khachAuth.TEN_FLOW, state, { maxAge: 600, secure: secureCookie }),
+      });
+    }
+
+    if (p === '/api/khach/google/callback' && req.method === 'GET') {
+      if (!khachAuth?.bat) return guiHtml(res, 404, 'Không tìm thấy.');
+      const state = docCookie(req, khachAuth.TEN_FLOW);
+      if (!state || state !== String(url.searchParams.get('state') ?? '')) {
+        return guiHtml(res, 400, 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Thử lại.');
+      }
+      const code = String(url.searchParams.get('code') ?? '');
+      if (!code) return guiHtml(res, 400, 'Google không trả mã đăng nhập. Thử lại.');
+      const kq = await doiCodeGoogle(
+        {
+          google: {
+            clientId: cfg.google.khachClientId,
+            clientSecret: cfg.google.khachClientSecret,
+            redirectUri: cfg.google.khachRedirectUri,
+          },
+        },
+        code,
+      );
+      if (!kq.ok) return guiHtml(res, 400, `Đăng nhập không thành công: ${kq.loi}`);
+
+      const phien = khachAuth.taoPhienKhach({ sub: kq.sub, email: kq.email });
+      // Hai cookie cùng lúc: đặt phiên, xoá state tạm. Phải là MẢNG — nối bằng
+      // dấu phân cách sẽ tạo một Set-Cookie sai cú pháp và không cookie nào được đặt.
+      return guiHtml(res, 302, '', {
+        Location: '/tai-khoan',
+        'Set-Cookie': [
+          khachAuth.cookiePhien(phien, secureCookie),
+          taoSetCookie(khachAuth.TEN_FLOW, '', { maxAge: 0, secure: secureCookie }),
+        ],
+      });
+    }
+
+    if (p === '/api/khach/thoat' && req.method === 'POST') {
+      return guiJson(res, 200, { ok: true }, {
+        'Set-Cookie': khachAuth?.cookieXoa(secureCookie) ?? '',
+      });
+    }
+
+    // Thông tin tài khoản đang đăng nhập + danh sách đơn của chính họ.
+    if (p === '/api/khach/toi' && req.method === 'GET') {
+      const khach = khachAuth?.phienTuReq(req);
+      if (!khach) return guiJson(res, 401, { loi: 'Chưa đăng nhập.' });
+      const donCuaToi = Object.values(kho.xuat?.()?.don ?? {})
+        .filter((d) => d.khach?.sub === khach.sub)
+        .sort((a, b) => (b.luc ?? 0) - (a.luc ?? 0))
+        .slice(0, 50)
+        .map((d) => ({
+          ma: d.ma,
+          luc: d.luc,
+          trangThai: d.trangThai,
+          soTien: d.soTien,
+          mon: (d.mon ?? []).map((m) => ({ ten: m.ten, soLuong: m.soLuong })),
+          daTra: ['da-thanh-toan', 'da-giao', 'cho-giao', 'dang-giao'].includes(d.trangThai),
+        }));
+      return guiJson(res, 200, {
+        ok: true,
+        email: khach.email,
+        ten: khach.ten,
+        anh: khach.anh,
+        don: donCuaToi,
+      });
+    }
       if (p === '/api/hang' && method === 'GET') return guiJson(res, 200, hangCongKhai());
       if (p === '/api/don' && method === 'POST') return await apiTaoDon(req, res);
 
@@ -539,6 +646,10 @@ export function taoRouter(deps) {
       // Pretty URL cho trang đơn: /don/20000001
       const mDonKhach = /^\/don\/([0-9]{4,20})$/.exec(p);
       if (mDonKhach) return await phucVuTinh(req, res, '/don.html');
+
+      // /tai-khoan là trang riêng, không phải index. Không khai ở đây thì nó rơi
+      // vào SPA-fallback và khách thấy trang chủ thay vì tài khoản của mình.
+      if (p === '/tai-khoan' || p === '/tai-khoan/') return await phucVuTinh(req, res, '/tai-khoan.html');
 
       const duong = p === '/' ? '/index.html' : p;
       const kq = await phucVuTinh(req, res, duong);
