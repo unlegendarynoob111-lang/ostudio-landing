@@ -62,11 +62,32 @@
     'het-han': ['Hết hạn', ''],
   };
 
+  // Trạng thái đăng nhập do máy chủ quyết. Hỏi trước để KHÔNG hiện nút dẫn tới
+  // một route 404 khi Google chưa được cấu hình — khách bấm vào lỗi là mất niềm tin.
+  let DANG_NHAP = { google: false };
+  async function layCauHinh() {
+    try {
+      const r = await fetch('/api/cau-hinh', { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.dangNhap) DANG_NHAP = j.dangNhap;
+      }
+    } catch { /* mạng hỏng: coi như chưa bật */ }
+  }
+
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
   ));
 
   function nutDangNhap() {
+    // Chưa cấu hình Google thì nói thẳng, không hiện nút dẫn tới 404.
+    if (!DANG_NHAP.google) {
+      return `<div class="rong">
+        <h2 style="font-size:20px;margin:0">Tạm chưa mở đăng nhập</h2>
+        <p>Shop đang hoàn tất đăng nhập Google. Bạn vẫn đặt hàng được — chỉ chưa xem lại đơn trong tài khoản.</p>
+        <a class="btn solid" href="/">Về shop</a>
+      </div>`;
+    }
     return `<div class="rong">
       <h2 style="font-size:20px;margin:0">Đăng nhập để lưu đơn</h2>
       <p>Đăng nhập bằng Google để xem lại đơn cũ và không phải nhập lại thông tin mỗi lần mua.</p>
@@ -79,6 +100,7 @@
   }
 
   async function ve() {
+    await layCauHinh();
     let j = null;
     try {
       const r = await fetch('/api/khach/toi', { cache: 'no-store' });
