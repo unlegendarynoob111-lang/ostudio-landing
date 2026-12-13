@@ -36,6 +36,28 @@ async function taiHang() {
   if (!resp.ok) throw new Error('không tải được danh mục');
   HANG = await resp.json();
   renderTatCa();
+  void capNhatTaiKhoan();
+}
+
+/**
+ * Hiện nút tài khoản nếu máy chủ đã bật đăng nhập. Hỏi riêng vì `/api/hang` là
+ * danh mục hàng, không phải trạng thái phiên — trộn hai thứ đó vào một endpoint
+ * làm hỏng cache danh mục khi ai đó đăng nhập.
+ */
+async function capNhatTaiKhoan() {
+  const nut = $('#tkBtn');
+  if (!nut) return;
+  try {
+    const r = await fetch('/api/cau-hinh', { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    const dn = j?.dangNhap;
+    if (!dn?.google) return;           // chưa bật: giữ nút ẩn
+    nut.hidden = false;
+    nut.textContent = dn.daDangNhap
+      ? `Xin chào ${String(dn.ten || 'bạn').split(' ')[0]}`
+      : 'Đăng nhập';
+  } catch { /* mạng hỏng: ẩn nút, không chặn trang */ }
 }
 
 // ---------- Dải model + chợ ----------

@@ -27,6 +27,9 @@
       <a href="#model">Model</a><a href="#cho">Dịch vụ</a><a href="#giong">Giọng đọc</a><a href="#gia">Gói mua</a>
     </div>
     <div class="acts">
+      <!-- Nút tài khoản: hiện "Tài khoản" khi chưa đăng nhập, "Xin chào <tên>" khi
+           đã đăng nhập. Trạng thái do máy chủ trả ở /api/cau-hinh, không đoán. -->
+      <a class="btn ghost" href="/tai-khoan" id="tkBtn" hidden>Tài khoản</a>
       <a class="btn ghost" href="/tra-cuu.html" id="lookupBtn">Tra cứu đơn</a>
       <button class="btn ghost" id="cartBtn" aria-label="Giỏ hàng">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
