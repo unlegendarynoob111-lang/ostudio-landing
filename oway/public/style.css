@@ -30,7 +30,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .logo i{width:32px;height:32px;border-radius:50%;background:conic-gradient(from 210deg,var(--sun),var(--hot),#6138d9,var(--ice),var(--sun));
   -webkit-mask:radial-gradient(circle,transparent 7px,#000 7.5px);mask:radial-gradient(circle,transparent 7px,#000 7.5px);transition:transform .6s}
 .logo:hover i{transform:rotate(180deg)}
-.links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:99px;background:rgba(255,255,255,.05);font-size:13.5px;font-weight:500;white-space:nowrap}
+/* Thanh nav: `.links` nằm trong luồng flex, KHÔNG absolute giữa thanh. Bản gốc
+   dùng absolute + translateX(-50%) nên khi thêm link "Tài khoản", nó dài ra và
+   tràn sang hai bên, đè lên logo và nút giỏ ở màn ~1000px. */
+.links{display:flex;gap:2px;padding:4px;border-radius:99px;background:rgba(255,255,255,.05);
+  font-size:13.5px;font-weight:500;white-space:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
 .links a{padding:6px 16px;border-radius:99px;color:var(--mute);transition:background .25s,color .25s}
 .links a:hover{color:var(--fg);background:rgba(255,255,255,.07)}
 .links a[aria-current=true]{background:var(--fg);color:var(--bg)}
