@@ -8,3 +8,7 @@ _pages/
 oway/.env
 oway/data/
 *.pem
+
+# Bo ban giao: chua tep env bi mat, KHONG BAO GIO commit
+_ban-giao/
+
