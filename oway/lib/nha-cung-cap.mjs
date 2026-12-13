@@ -179,20 +179,28 @@ export function taoNhaCungCap(cfg, { log = console, thuMucKetQua } = {}) {
   }
 
   // ── Thật: mỗi loại một nhà cung cấp riêng ──
+  // Chỉ tạo khi thật sự có cấu hình. `taoHttp(undefined)` ném lỗi ngay lúc khởi
+  // động và làm sập cả tiến trình — một nhóm chưa nối không được phép làm chết shop.
   const bao = {};
   for (const [loai, ch] of Object.entries(cfg.nhaCungCap)) {
+    if (!ch) continue;
     bao[loai] = taoHttp(ch, cfg.timeout, log);
   }
 
   // OVoice có hình dạng API riêng (không phải /jobs) nên dùng adapter riêng cho
-  // tts/video khi đã cấu hình. Nó THẮNG nhánh HTTP chung cho hai loại đó.
+  // tts/video/ảnh khi đã cấu hình. Nó THẮNG nhánh HTTP chung cho ba loại đó.
   const ov = cauHinhOvoice(process.env);
   const ovvoice = ov.bat && thuMucKetQua ? taoOvoice(ov, { log, thuMucKetQua }) : null;
-  if (ovvoice) log.log('[ncc] OVoice bật cho tts + video');
+  if (ovvoice) log.log('[ncc] OVoice bật cho tts + video + ảnh');
 
   const loc = (mon) => {
     const loai = loaiViecCua(mon);
-    if (ovvoice && (loai === 'tts' || loai === 'video')) return { loai, ncc: ovvoice, rieng: true };
+    // OVoice chỉ nhận BA loại này. Edit/Tool/Dịch vụ không có adapter — chúng
+    // phải rơi về giao tay, không được coi là "đã nối" chỉ vì OVoice đang bật.
+    const OVOICE_NHAN = ['tts', 'video', 'image'];
+    if (ovvoice && OVOICE_NHAN.includes(loai)) {
+      return { loai, ncc: ovvoice, rieng: true };
+    }
     return { loai, ncc: bao[loai], rieng: false };
   };
 
@@ -221,6 +229,11 @@ export function taoNhaCungCap(cfg, { log = console, thuMucKetQua } = {}) {
           const kq = await ncc.tts({ mon, noiDung: ghiChu, voice: mon.giong });
           // TTS không có job: trả `viecId:null` + `xong:true` để tầng trên ghi
           // kết quả luôn, đúng hình dạng mà `giao-hang` đã hiểu.
+          if (!kq.ok) return kq;
+          return { ok: true, viecId: null, xong: true, ketQua: kq.ketQua };
+        }
+        if (loai === 'image') {
+          const kq = await ncc.anh({ prompt: ghiChu });
           if (!kq.ok) return kq;
           return { ok: true, viecId: null, xong: true, ketQua: kq.ketQua };
         }

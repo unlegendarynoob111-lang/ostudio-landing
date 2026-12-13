@@ -20,8 +20,16 @@ const TIMEOUT_TAI = 180_000; // video 1–2 MB qua mạng chậm
 const TOI_DA_CHO_VIDEO_MS = 8 * 60_000;
 
 export function cauHinhOvoice(env = process.env) {
-  const url = String(env.OVOICE_URL ?? '').trim().replace(/\/+$/, '');
-  const key = String(env.OVOICE_KEY ?? '').trim();
+  // Nhận cả biến IN HOA (`OVOICE_URL`) lẫn khoá camelCase (`ovoiceUrl`) — nơi gọi
+  // có thể truyền `cfg` đã chuẩn hoá thay vì `process.env`. Thiếu nhánh thứ hai
+  // thì cấu hình đọc ra rỗng và OVoice tắt âm thầm (đã dính đúng lỗi này với Casso).
+  const lay = (hoa, thuong) => {
+    const a = env?.[hoa];
+    if (a !== undefined && a !== null && String(a).trim() !== '') return a;
+    return env?.[thuong];
+  };
+  const url = String(lay('OVOICE_URL', 'ovoiceUrl') ?? '').trim().replace(/\/+$/, '');
+  const key = String(lay('OVOICE_KEY', 'ovoiceKey') ?? '').trim();
   return {
     url,
     key,
@@ -156,13 +164,40 @@ export function taoOvoice(cfg, { log = console, thuMucKetQua }) {
 
     async anh({ prompt }) {
       if (!cfg.bat) return { ok: false, loi: 'OVoice chưa cấu hình' };
+      const p = String(prompt ?? '').trim();
+      if (!p) return { ok: false, loi: 'thiếu mô tả ảnh' };
+      if (p.length > 4000) return { ok: false, loi: `mô tả ${p.length} ký tự, giới hạn 4.000` };
+
       const kq = await goi(`${cfg.url}/v1/images/generations`, {
-        method: 'POST', key: cfg.key, body: { model: 'image/flux', prompt: String(prompt ?? '') },
+        method: 'POST', key: cfg.key, body: { model: 'image/flux', prompt: p },
       });
-      if (!kq.ok) return { ok: false, loi: kq.loi };
+      if (!kq.ok) {
+        // 503 ở đây nghĩa là gate có route nhưng BACKEND ảnh chưa bật — không phải
+        // lỗi của shop và không phải lỗi tạm thời. Nói đúng để khách không ngồi chờ.
+        if (kq.http === 503) {
+          return { ok: false, chuaBat: true, loi: 'Dịch vụ tạo ảnh chưa mở. Chọn nhóm khác hoặc liên hệ shop.' };
+        }
+        return { ok: false, loi: kq.loi };
+      }
+
       const ds = kq.json?.data ?? [];
-      const urls = ds.map((d) => d.url).filter(Boolean);
-      return urls.length ? { ok: true, ketQua: urls } : { ok: false, loi: 'không trả ảnh' };
+      // Ảnh có thể trả `url` (xa) hoặc `b64_json` (nhúng). Tải về và phục vụ nội
+      // bộ như TTS/video: để URL ngoài trong đơn là khách cần key của shop.
+      const ketQua = [];
+      for (const d of ds) {
+        if (d?.b64_json) {
+          ketQua.push(luuFile(Buffer.from(d.b64_json, 'base64'), '.png'));
+        } else if (d?.url) {
+          const tai = await goi(d.url, { raw: true, timeout: TIMEOUT_TAI });
+          if (tai.ok && tai.bytes?.length) {
+            const duoi = /\.jpg|jpeg/i.test(d.url) ? '.jpg' : '.png';
+            ketQua.push(luuFile(tai.bytes, duoi));
+          }
+        }
+      }
+      if (!ketQua.length) return { ok: false, loi: 'gate không trả ảnh' };
+      log.log(`[ovoice] ảnh xong ${ketQua.length} file`);
+      return { ok: true, ketQua };
     },
   };
 }

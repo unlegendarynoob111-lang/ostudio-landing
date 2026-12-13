@@ -24,6 +24,11 @@ export function taoDanhMuc(goc) {
       license: sp.license === true,
       thoiHanNgay: Number(sp.thoiHanNgay ?? 0),
       bat: sp.bat !== false,
+      // Giọng mặc định cho món giọng nói. Thiếu trường này thì adapter TTS không
+      // có giọng nào để gửi và nhà cung cấp tự chọn — khách nhận giọng khác
+      // giọng đã nghe thử.
+      giong: sp.giong ? String(sp.giong).slice(0, 64) : null,
+      model: sp.model ? String(sp.model).slice(0, 64) : null,
     }));
   }
 
