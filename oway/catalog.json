@@ -1,304 +1,356 @@
 {
-  "phienBan": 3,
-  "danhMuc": ["Video", "Ảnh", "Giọng nói", "Edit", "Tool", "Dịch vụ"],
-  "model": [
-    { "ten": "OWay Cine", "loai": "Video", "moTa": "Góc máy điện ảnh, chuyển động mượt", "art": 1 },
-    { "ten": "Sương", "loai": "Ảnh", "moTa": "Chân dung và ảnh thời trang", "art": 5 },
-    { "ten": "Vang", "loai": "Giọng nói", "moTa": "Giọng đọc tự nhiên, nhiều sắc thái", "art": 2 },
-    { "ten": "Chớp", "loai": "Video", "moTa": "Clip ngắn dựng nhanh cho TikTok", "art": 3 },
-    { "ten": "Gốm", "loai": "Ảnh", "moTa": "Ảnh sản phẩm sạch, đúng chất liệu", "art": 4 },
-    { "ten": "Thuỷ", "loai": "Video", "moTa": "Biến ảnh tĩnh thành cảnh động", "art": 6 }
-  ],
-  "sanPham": [
-    {
-      "id": "video-tu-chu",
-      "ten": "Video từ chữ",
-      "danhMuc": "Video",
-      "moTa": "Gõ mô tả, nhận clip 1080p tối đa 10 giây.",
-      "gia": 15000,
-      "donVi": "clip",
-      "art": 1,
-      "kieuGiao": "tu-dong",
-      "gio": 2,
-      "bat": true
-    },
-    {
-      "id": "anh-thanh-video",
-      "ten": "Ảnh thành video",
-      "danhMuc": "Video",
-      "moTa": "Thổi chuyển động vào một tấm ảnh.",
-      "gia": 12000,
-      "donVi": "clip",
-      "art": 6,
-      "kieuGiao": "tu-dong",
-      "gio": 2,
-      "bat": true
-    },
-    {
-      "id": "video-quang-cao",
-      "ten": "Video quảng cáo sản phẩm",
-      "danhMuc": "Video",
-      "moTa": "Gửi ảnh hàng, nhận clip bán hàng dọc 9:16.",
-      "gia": 149000,
-      "donVi": "video",
-      "art": 3,
-      "kieuGiao": "thu-cong",
-      "gio": 24,
-      "bat": true
-    },
-    {
-      "id": "tao-anh-theo-mo-ta",
-      "ten": "Tạo ảnh theo mô tả",
-      "danhMuc": "Ảnh",
-      "moTa": "Gói 100 ảnh, nhiều phong cách.",
-      "gia": 49000,
-      "donVi": "100 ảnh",
-      "art": 5,
-      "kieuGiao": "thu-cong",
-      "gio": 24,
-      "bat": true
-    },
-    {
-      "id": "anh-san-pham-studio",
-      "ten": "Ảnh sản phẩm studio",
-      "danhMuc": "Ảnh",
-      "moTa": "10 ảnh nền đẹp cho một sản phẩm.",
-      "gia": 79000,
-      "donVi": "bộ",
-      "art": 4,
-      "kieuGiao": "thu-cong",
-      "gio": 24,
-      "bat": true
-    },
-    {
-      "id": "nhan-vat-ai",
-      "ten": "Nhân vật AI riêng",
-      "danhMuc": "Ảnh",
-      "moTa": "Một gương mặt giữ nguyên qua mọi bối cảnh.",
-      "gia": 299000,
-      "donVi": "nhân vật",
-      "art": 7,
-      "kieuGiao": "thu-cong",
-      "gio": 48,
-      "bat": true
-    },
-    {
-      "id": "nang-cap-anh",
-      "ten": "Nâng cấp ảnh 4K",
-      "danhMuc": "Ảnh",
-      "moTa": "Làm nét ảnh cũ, phóng to 4K không vỡ.",
-      "gia": 25000,
-      "donVi": "20 ảnh",
-      "art": 0,
-      "kieuGiao": "tu-dong",
-      "gio": 6,
-      "bat": true
-    },
-    {
-      "id": "tach-nen",
-      "ten": "Tách nền hàng loạt",
-      "danhMuc": "Ảnh",
-      "moTa": "Cắt phông sạch, xuất PNG trong suốt.",
-      "gia": 35000,
-      "donVi": "50 ảnh",
-      "art": 4,
-      "kieuGiao": "tu-dong",
-      "gio": 6,
-      "bat": true
-    },
-    {
-      "id": "giong-doc-tts",
-      "ten": "Giọng đọc TTS",
-      "danhMuc": "Giọng nói",
-      "moTa": "Đọc tiếng Việt cho video, truyện, quảng cáo.",
-      "gia": 39000,
-      "donVi": "100k ký tự",
-      "art": 2,
-      "kieuGiao": "tu-dong",
-      "gio": 12,
-      "bat": true
-    },
-    {
-      "id": "nhan-ban-giong",
-      "ten": "Nhân bản giọng của bạn",
-      "danhMuc": "Giọng nói",
-      "moTa": "Tạo giọng từ bản thu do chính bạn gửi.",
-      "gia": 249000,
-      "donVi": "giọng",
-      "art": 0,
-      "kieuGiao": "thu-cong",
-      "gio": 48,
-      "bat": true
-    },
-    {
-      "id": "long-tieng-video",
-      "ten": "Lồng tiếng video",
-      "danhMuc": "Giọng nói",
-      "moTa": "Thay tiếng gốc bằng giọng Việt, khớp thời lượng.",
-      "gia": 89000,
-      "donVi": "video",
-      "art": 2,
-      "kieuGiao": "thu-cong",
-      "gio": 24,
-      "bat": true
-    },
-    {
-      "id": "edit-cat-ghep",
-      "ten": "Edit cắt ghép",
-      "danhMuc": "Edit",
-      "moTa": "Cắt ghép, thêm nhạc, phụ đề cho video có sẵn.",
-      "gia": 199000,
-      "donVi": "video",
-      "art": 4,
-      "kieuGiao": "thu-cong",
-      "gio": 24,
-      "bat": true
-    },
-    {
-      "id": "edit-motion",
-      "ten": "Edit motion graphics",
-      "danhMuc": "Edit",
-      "moTa": "Chữ động, logo, animation cho video giới thiệu.",
-      "gia": 450000,
-      "donVi": "video",
-      "art": 2,
-      "kieuGiao": "thu-cong",
-      "gio": 48,
-      "bat": true
-    },
-    {
-      "id": "phu-de-tu-dong",
-      "ten": "Phụ đề tự động",
-      "danhMuc": "Edit",
-      "moTa": "Tách lời, dịch và gắn phụ đề vào video.",
-      "gia": 59000,
-      "donVi": "video",
-      "art": 3,
-      "kieuGiao": "tu-dong",
-      "gio": 12,
-      "bat": true
-    },
-    {
-      "id": "tool-video-hang-loat",
-      "ten": "Tool làm video hàng loạt",
-      "danhMuc": "Tool",
-      "moTa": "Nhập danh sách kịch bản, xuất nhiều video.",
-      "gia": 590000,
-      "donVi": "license",
-      "art": 3,
-      "kieuGiao": "tu-dong",
-      "gio": 0,
-      "license": true,
-      "thoiHanNgay": 365,
-      "bat": true
-    },
-    {
-      "id": "tool-phu-de",
-      "ten": "Tool phụ đề tự động",
-      "danhMuc": "Tool",
-      "moTa": "Tách lời, dịch và gắn phụ đề vào video.",
-      "gia": 290000,
-      "donVi": "license",
-      "art": 2,
-      "kieuGiao": "tu-dong",
-      "gio": 0,
-      "license": true,
-      "thoiHanNgay": 365,
-      "bat": true
-    },
-    {
-      "id": "tool-dang-bai",
-      "ten": "Tool đăng bài đa kênh",
-      "danhMuc": "Tool",
-      "moTa": "Hẹn giờ đăng Facebook, TikTok, YouTube.",
-      "gia": 390000,
-      "donVi": "license",
-      "art": 7,
-      "kieuGiao": "tu-dong",
-      "gio": 0,
-      "license": true,
-      "thoiHanNgay": 365,
-      "bat": true
-    },
-    {
-      "id": "dung-video-tron-goi",
-      "ten": "Dựng video trọn gói",
-      "danhMuc": "Dịch vụ",
-      "moTa": "Đội ngũ lo từ kịch bản đến bản cuối.",
-      "gia": 1500000,
-      "donVi": "video",
-      "art": 7,
-      "kieuGiao": "thu-cong",
-      "gio": 72,
-      "bat": true
-    },
-    {
-      "id": "thiet-ke-landing",
-      "ten": "Thiết kế web, landing page",
-      "danhMuc": "Dịch vụ",
-      "moTa": "Trang bán hàng riêng theo thương hiệu.",
-      "gia": 2500000,
-      "donVi": "trang",
-      "art": 0,
-      "kieuGiao": "thu-cong",
-      "gio": 168,
-      "bat": true
-    }
-  ],
-  "goi": [
-    {
-      "id": "khoi-dong",
-      "ten": "Gói Khởi động",
-      "gia": 99000,
-      "credit": 500,
-      "moTa": "500 credit",
-      "quyenLoi": ["Tạo ảnh và giọng đọc", "Video 720p", "Hàng đợi thường"],
-      "bat": true
-    },
-    {
-      "id": "sang-tao",
-      "ten": "Gói Sáng tạo",
-      "gia": 299000,
-      "credit": 2000,
-      "moTa": "2.000 credit",
-      "quyenLoi": ["Mọi model", "Video 1080p", "Ưu tiên hàng đợi"],
-      "noiBat": true,
-      "bat": true
-    },
-    {
-      "id": "xuong",
-      "ten": "Gói Xưởng",
-      "gia": 899000,
-      "credit": 7000,
-      "moTa": "7.000 credit",
-      "quyenLoi": ["Dùng chung cho nhóm", "Tool làm hàng loạt", "Hỗ trợ riêng"],
-      "bat": true
-    }
-  ],
-  "faq": [
-    {
-      "hoi": "Đặt hàng thế nào?",
-      "dap": "Chọn món, bỏ vào giỏ, bấm Thanh toán. Hệ thống tạo mã đơn và mã QR chuyển khoản. Quét QR bằng app ngân hàng, tiền vào là đơn tự chốt trong vài giây."
-    },
-    {
-      "hoi": "Credit là gì?",
-      "dap": "Đơn vị dùng để tạo nội dung. Video dài và độ nét cao tốn nhiều credit hơn ảnh."
-    },
-    {
-      "hoi": "Chuyển khoản sai nội dung thì sao?",
-      "dap": "Đơn không tự chốt. Shop đối soát tay theo sao kê và xử lý trong ngày làm việc. Giữ nguyên nội dung OW kèm mã đơn là nhanh nhất."
-    },
-    {
-      "hoi": "Đơn bao lâu thì hết hạn?",
-      "dap": "Mã QR và mã đơn giữ 24 giờ. Quá hạn thì tạo lại đơn mới, không mất phí."
-    },
-    {
-      "hoi": "Dùng cho quảng cáo được không?",
-      "dap": "Tuỳ gói và tuỳ model. Shop ghi rõ quyền sử dụng khi xác nhận đơn."
-    },
-    {
-      "hoi": "Có hoá đơn không?",
-      "dap": "Mỗi đơn có mã tra cứu và trang in được. Cần hoá đơn công ty thì gửi mã đơn kèm thông tin đơn vị qua Zalo."
-    }
-  ]
+ "phienBan": 3,
+ "danhMuc": [
+  "Video",
+  "Ảnh",
+  "Giọng nói",
+  "Edit",
+  "Tool",
+  "Dịch vụ"
+ ],
+ "model": [
+  {
+   "ten": "OWay Cine",
+   "loai": "Video",
+   "moTa": "Góc máy điện ảnh, chuyển động mượt",
+   "art": 1
+  },
+  {
+   "ten": "Sương",
+   "loai": "Ảnh",
+   "moTa": "Chân dung và ảnh thời trang",
+   "art": 5
+  },
+  {
+   "ten": "Vang",
+   "loai": "Giọng nói",
+   "moTa": "Giọng đọc tự nhiên, nhiều sắc thái",
+   "art": 2
+  },
+  {
+   "ten": "Chớp",
+   "loai": "Video",
+   "moTa": "Clip ngắn dựng nhanh cho TikTok",
+   "art": 3
+  },
+  {
+   "ten": "Gốm",
+   "loai": "Ảnh",
+   "moTa": "Ảnh sản phẩm sạch, đúng chất liệu",
+   "art": 4
+  },
+  {
+   "ten": "Thuỷ",
+   "loai": "Video",
+   "moTa": "Biến ảnh tĩnh thành cảnh động",
+   "art": 6
+  }
+ ],
+ "sanPham": [
+  {
+   "id": "video-tu-chu",
+   "ten": "Video từ chữ",
+   "danhMuc": "Video",
+   "moTa": "Gõ mô tả, nhận clip 1080p tối đa 10 giây.",
+   "gia": 15000,
+   "donVi": "clip",
+   "art": 1,
+   "kieuGiao": "tu-dong",
+   "gio": 2,
+   "bat": true
+  },
+  {
+   "id": "anh-thanh-video",
+   "ten": "Ảnh thành video",
+   "danhMuc": "Video",
+   "moTa": "Thổi chuyển động vào một tấm ảnh.",
+   "gia": 12000,
+   "donVi": "clip",
+   "art": 6,
+   "kieuGiao": "tu-dong",
+   "gio": 2,
+   "bat": true
+  },
+  {
+   "id": "video-quang-cao",
+   "ten": "Video quảng cáo sản phẩm",
+   "danhMuc": "Video",
+   "moTa": "Gửi ảnh hàng, nhận clip bán hàng dọc 9:16.",
+   "gia": 149000,
+   "donVi": "video",
+   "art": 3,
+   "kieuGiao": "thu-cong",
+   "gio": 24,
+   "bat": true
+  },
+  {
+   "id": "tao-anh-theo-mo-ta",
+   "ten": "Tạo ảnh theo mô tả",
+   "danhMuc": "Ảnh",
+   "moTa": "Gói 100 ảnh, nhiều phong cách.",
+   "gia": 49000,
+   "donVi": "100 ảnh",
+   "art": 5,
+   "kieuGiao": "thu-cong",
+   "gio": 24,
+   "bat": true
+  },
+  {
+   "id": "anh-san-pham-studio",
+   "ten": "Ảnh sản phẩm studio",
+   "danhMuc": "Ảnh",
+   "moTa": "10 ảnh nền đẹp cho một sản phẩm.",
+   "gia": 79000,
+   "donVi": "bộ",
+   "art": 4,
+   "kieuGiao": "thu-cong",
+   "gio": 24,
+   "bat": true
+  },
+  {
+   "id": "nhan-vat-ai",
+   "ten": "Nhân vật AI riêng",
+   "danhMuc": "Ảnh",
+   "moTa": "Một gương mặt giữ nguyên qua mọi bối cảnh.",
+   "gia": 299000,
+   "donVi": "nhân vật",
+   "art": 7,
+   "kieuGiao": "thu-cong",
+   "gio": 48,
+   "bat": true
+  },
+  {
+   "id": "nang-cap-anh",
+   "ten": "Nâng cấp ảnh 4K",
+   "danhMuc": "Ảnh",
+   "moTa": "Làm nét ảnh cũ, phóng to 4K không vỡ.",
+   "gia": 25000,
+   "donVi": "20 ảnh",
+   "art": 0,
+   "kieuGiao": "tu-dong",
+   "gio": 6,
+   "bat": true
+  },
+  {
+   "id": "tach-nen",
+   "ten": "Tách nền hàng loạt",
+   "danhMuc": "Ảnh",
+   "moTa": "Cắt phông sạch, xuất PNG trong suốt.",
+   "gia": 35000,
+   "donVi": "50 ảnh",
+   "art": 4,
+   "kieuGiao": "tu-dong",
+   "gio": 6,
+   "bat": true
+  },
+  {
+   "id": "giong-doc-tts",
+   "ten": "Giọng đọc TTS",
+   "danhMuc": "Giọng nói",
+   "moTa": "Đọc tiếng Việt cho video, truyện, quảng cáo.",
+   "gia": 39000,
+   "donVi": "100k ký tự",
+   "art": 2,
+   "kieuGiao": "tu-dong",
+   "gio": 12,
+   "bat": true,
+   "giong": "KJmTHSk3TjHp87WObL98"
+  },
+  {
+   "id": "nhan-ban-giong",
+   "ten": "Nhân bản giọng của bạn",
+   "danhMuc": "Giọng nói",
+   "moTa": "Tạo giọng từ bản thu do chính bạn gửi.",
+   "gia": 249000,
+   "donVi": "giọng",
+   "art": 0,
+   "kieuGiao": "thu-cong",
+   "gio": 48,
+   "bat": true,
+   "giong": "KJmTHSk3TjHp87WObL98"
+  },
+  {
+   "id": "long-tieng-video",
+   "ten": "Lồng tiếng video",
+   "danhMuc": "Giọng nói",
+   "moTa": "Thay tiếng gốc bằng giọng Việt, khớp thời lượng.",
+   "gia": 89000,
+   "donVi": "video",
+   "art": 2,
+   "kieuGiao": "thu-cong",
+   "gio": 24,
+   "bat": true,
+   "giong": "KJmTHSk3TjHp87WObL98"
+  },
+  {
+   "id": "edit-cat-ghep",
+   "ten": "Edit cắt ghép",
+   "danhMuc": "Edit",
+   "moTa": "Cắt ghép, thêm nhạc, phụ đề cho video có sẵn.",
+   "gia": 199000,
+   "donVi": "video",
+   "art": 4,
+   "kieuGiao": "thu-cong",
+   "gio": 24,
+   "bat": true
+  },
+  {
+   "id": "edit-motion",
+   "ten": "Edit motion graphics",
+   "danhMuc": "Edit",
+   "moTa": "Chữ động, logo, animation cho video giới thiệu.",
+   "gia": 450000,
+   "donVi": "video",
+   "art": 2,
+   "kieuGiao": "thu-cong",
+   "gio": 48,
+   "bat": true
+  },
+  {
+   "id": "phu-de-tu-dong",
+   "ten": "Phụ đề tự động",
+   "danhMuc": "Edit",
+   "moTa": "Tách lời, dịch và gắn phụ đề vào video.",
+   "gia": 59000,
+   "donVi": "video",
+   "art": 3,
+   "kieuGiao": "tu-dong",
+   "gio": 12,
+   "bat": true
+  },
+  {
+   "id": "tool-video-hang-loat",
+   "ten": "Tool làm video hàng loạt",
+   "danhMuc": "Tool",
+   "moTa": "Nhập danh sách kịch bản, xuất nhiều video.",
+   "gia": 590000,
+   "donVi": "license",
+   "art": 3,
+   "kieuGiao": "tu-dong",
+   "gio": 0,
+   "license": true,
+   "thoiHanNgay": 365,
+   "bat": true
+  },
+  {
+   "id": "tool-phu-de",
+   "ten": "Tool phụ đề tự động",
+   "danhMuc": "Tool",
+   "moTa": "Tách lời, dịch và gắn phụ đề vào video.",
+   "gia": 290000,
+   "donVi": "license",
+   "art": 2,
+   "kieuGiao": "tu-dong",
+   "gio": 0,
+   "license": true,
+   "thoiHanNgay": 365,
+   "bat": true
+  },
+  {
+   "id": "tool-dang-bai",
+   "ten": "Tool đăng bài đa kênh",
+   "danhMuc": "Tool",
+   "moTa": "Hẹn giờ đăng Facebook, TikTok, YouTube.",
+   "gia": 390000,
+   "donVi": "license",
+   "art": 7,
+   "kieuGiao": "tu-dong",
+   "gio": 0,
+   "license": true,
+   "thoiHanNgay": 365,
+   "bat": true
+  },
+  {
+   "id": "dung-video-tron-goi",
+   "ten": "Dựng video trọn gói",
+   "danhMuc": "Dịch vụ",
+   "moTa": "Đội ngũ lo từ kịch bản đến bản cuối.",
+   "gia": 1500000,
+   "donVi": "video",
+   "art": 7,
+   "kieuGiao": "thu-cong",
+   "gio": 72,
+   "bat": true
+  },
+  {
+   "id": "thiet-ke-landing",
+   "ten": "Thiết kế web, landing page",
+   "danhMuc": "Dịch vụ",
+   "moTa": "Trang bán hàng riêng theo thương hiệu.",
+   "gia": 2500000,
+   "donVi": "trang",
+   "art": 0,
+   "kieuGiao": "thu-cong",
+   "gio": 168,
+   "bat": true
+  }
+ ],
+ "goi": [
+  {
+   "id": "khoi-dong",
+   "ten": "Gói Khởi động",
+   "gia": 99000,
+   "credit": 500,
+   "moTa": "500 credit",
+   "quyenLoi": [
+    "Tạo ảnh và giọng đọc",
+    "Video 720p",
+    "Hàng đợi thường"
+   ],
+   "bat": true
+  },
+  {
+   "id": "sang-tao",
+   "ten": "Gói Sáng tạo",
+   "gia": 299000,
+   "credit": 2000,
+   "moTa": "2.000 credit",
+   "quyenLoi": [
+    "Mọi model",
+    "Video 1080p",
+    "Ưu tiên hàng đợi"
+   ],
+   "noiBat": true,
+   "bat": true
+  },
+  {
+   "id": "xuong",
+   "ten": "Gói Xưởng",
+   "gia": 899000,
+   "credit": 7000,
+   "moTa": "7.000 credit",
+   "quyenLoi": [
+    "Dùng chung cho nhóm",
+    "Tool làm hàng loạt",
+    "Hỗ trợ riêng"
+   ],
+   "bat": true
+  }
+ ],
+ "faq": [
+  {
+   "hoi": "Đặt hàng thế nào?",
+   "dap": "Chọn món, bỏ vào giỏ, bấm Thanh toán. Hệ thống tạo mã đơn và mã QR chuyển khoản. Quét QR bằng app ngân hàng, tiền vào là đơn tự chốt trong vài giây."
+  },
+  {
+   "hoi": "Credit là gì?",
+   "dap": "Đơn vị dùng để tạo nội dung. Video dài và độ nét cao tốn nhiều credit hơn ảnh."
+  },
+  {
+   "hoi": "Chuyển khoản sai nội dung thì sao?",
+   "dap": "Đơn không tự chốt. Shop đối soát tay theo sao kê và xử lý trong ngày làm việc. Giữ nguyên nội dung OW kèm mã đơn là nhanh nhất."
+  },
+  {
+   "hoi": "Đơn bao lâu thì hết hạn?",
+   "dap": "Mã QR và mã đơn giữ 24 giờ. Quá hạn thì tạo lại đơn mới, không mất phí."
+  },
+  {
+   "hoi": "Dùng cho quảng cáo được không?",
+   "dap": "Tuỳ gói và tuỳ model. Shop ghi rõ quyền sử dụng khi xác nhận đơn."
+  },
+  {
+   "hoi": "Có hoá đơn không?",
+   "dap": "Mỗi đơn có mã tra cứu và trang in được. Cần hoá đơn công ty thì gửi mã đơn kèm thông tin đơn vị qua Zalo."
+  }
+ ]
 }

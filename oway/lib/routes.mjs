@@ -26,12 +26,29 @@ export function taoRouter(deps) {
   const thuMucCongKhai = path.join(goc, 'public');
   const proxy = cfg.proxyCidrs;
 
+  // Giọng OVoice: lấy một lần lúc khởi động. Tệp có thể không tồn tại (chưa
+  // chạy tools/lay-giong) — khi đó trả mảng rỗng, giao diện ẩn phần chọn giọng.
+  let _giong = null;
+  function danhSachGiong() {
+    if (_giong) return _giong;
+    try {
+      const tep = path.join(goc, 'giong-ovoice.json');
+      _giong = fs.existsSync(tep) ? (JSON.parse(fs.readFileSync(tep, 'utf8')).giong ?? []) : [];
+    } catch {
+      _giong = [];
+    }
+    return _giong;
+  }
+
   const hanTaoDon = taoRateLimit({
     cuaSoMs: HAN_TAO_DON,
     toiDa: Number(process.env.OWAY_LIMIT_TAO_DON ?? 8) || 8,
   });
   const hanTraCuu = taoRateLimit({ cuaSoMs: HAN_TRA_CUU, toiDa: 60 });
   const hanDangNhap = taoRateLimit({ cuaSoMs: 10 * 60 * 1000, toiDa: 10 });
+  // Nghe thử tốn tiền thật mỗi lần gọi. 8 lần / 10 phút / IP là đủ để khách
+  // chọn được giọng, không đủ để ai đó dùng shop làm máy đọc miễn phí.
+  const hanNgheThu = taoRateLimit({ cuaSoMs: 10 * 60 * 1000, toiDa: 8 });
 
   // Danh mục đã lọc theo `bat` và đúng hình dạng cho giao diện.
   const hangCongKhai = () => ({
@@ -50,6 +67,7 @@ export function taoRouter(deps) {
       art: p.art,
       kieuGiao: p.kieuGiao,
       license: p.license,
+      giong: p.giong ?? null,
     })),
     goi: danhMuc.goiBat().map((g) => ({
       id: g.id,
@@ -60,6 +78,8 @@ export function taoRouter(deps) {
       quyenLoi: g.quyenLoi,
       noiBat: g.noiBat,
     })),
+    // Danh sách giọng cho ô chọn ở trang chủ. Cùng nguồn với /api/cau-hinh.
+    giong: danhSachGiong(),
     thanhToan: { bat: cfg.moBan && Boolean(tpbank.qrEnabled && tpbank.pollEnabled) },
     lienHe: cfg.lienHe,
   });
@@ -191,6 +211,9 @@ export function taoRouter(deps) {
       },
       lienHe: cfg.lienHe,
       nhaCungCap: { sanSang: nhaCungCap.sanSang },
+      // Danh sách giọng để khách chọn. Đọc tệp một lần lúc khởi động (ở dưới),
+      // không đọc lại mỗi request: danh sách này đổi rất ít.
+      giong: danhSachGiong(),
       dangNhap: {
         google: Boolean(khachAuth?.bat),
         daDangNhap: Boolean(khach),
@@ -227,8 +250,7 @@ export function taoRouter(deps) {
     const don = kho.taoDon({
       mon: kq.mon,
       soTien: kq.soTien,
-      khach: {
-        ten,
+      khach: {        ten,
         lienHe,
         // Đăng nhập rồi thì lấy email của tài khoản, không lấy email khách gõ tay:
         // hai người khai cùng một địa chỉ là chuyện có thật, và trùng email sẽ
@@ -529,6 +551,34 @@ export function taoRouter(deps) {
       if (p.startsWith('/api/admin/')) return await apiAdmin(req, res, url);
 
       if (p === '/api/cau-hinh' && method === 'GET') return await apiCauHinh(req, res);
+
+    // Nghe thử giọng: đọc một câu ngắn rồi trả MP3. Đây là đường TIÊU TIỀN của
+    // shop (mỗi lần gọi là một lần trả cho OVoice), nên chặn chặt: câu ngắn, giới
+    // hạn theo IP, và không cho chọn model tuỳ ý.
+    if (p === '/api/nghe-thu' && method === 'POST') {
+      if (!nhaCungCap.sanSangCho?.({ danhMuc: 'Giọng nói' })) {
+        return guiJson(res, 503, { loi: 'Chưa bật đọc thử.' });
+      }
+      const ipThu = clientIp(req.headers, req.socket.remoteAddress, proxy);
+      if (!hanNgheThu(bamIp(ipThu))) {
+        return guiJson(res, 429, { loi: 'Thử quá nhiều lần — chờ vài phút.' });
+      }
+      const body = await docJson(req, 4 * 1024);
+      const chu = String(body.chu ?? '').trim().slice(0, 200);
+      if (chu.length < 2) return guiJson(res, 400, { loi: 'Câu thử quá ngắn.' });
+      const giong = String(body.giong ?? '').slice(0, 64);
+
+      const kq = await nhaCungCap.taoViec({
+        ma: 'THU',
+        mon: { id: 'thu-giong', ten: 'Nghe thử', danhMuc: 'Giọng nói', giong },
+        ghiChu: chu,
+        soLuong: 1,
+      });
+      if (!kq.ok || !kq.ketQua?.length) {
+        return guiJson(res, 502, { loi: kq.loi || 'Không tạo được bản thử.' });
+      }
+      return guiJson(res, 200, { ok: true, url: kq.ketQua[0] });
+    }
 
     // ── Đăng nhập khách bằng Google ──
     // Chỉ có Google: không mật khẩu, không đăng ký, không email "quên mật khẩu".

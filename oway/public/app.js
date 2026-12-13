@@ -124,7 +124,7 @@ function veFooter() {
 function renderTatCa() {
   const vungLoi = document.getElementById('loi-ha-tang');
   if (vungLoi) vungLoi.hidden = true;
-  veModel(); veCho(); vePlans(); veFaq(); veFooter();
+  veModel(); veCho(); vePlans(); veFaq(); veFooter(); veGiong();
   tabs(); render();
   watch();
 }
@@ -263,9 +263,18 @@ $('#cf').addEventListener('submit', async (e) => {
   nut.disabled = true;
   nut.textContent = 'Đang tạo đơn…';
   try {
+    const giongChon = $('#giongChon')?.value || '';
     const gioHang = Object.entries(cart).map(([k, soLuong]) => {
       const [loai, id] = k.split(':');
-      return { id: loai === 'g' ? `goi:${id}` : id, soLuong };
+      const mon = HANG.sanPham.find((p) => p.id === id);
+      // Chỉ gửi giọng cho món nhóm giọng nói. Gửi kèm cho món video là vô nghĩa
+      // và có thể khiến nhà cung cấp từ chối vì trường lạ.
+      const guiGiong = giongChon && mon?.danhMuc === 'Giọng nói';
+      return {
+        id: loai === 'g' ? `goi:${id}` : id,
+        soLuong,
+        ...(guiGiong ? { giong: giongChon } : {}),
+      };
     });
     const resp = await fetch('/api/don', {
       method: 'POST',
@@ -324,28 +333,80 @@ $('#go').onclick = () => {
   $('#cho').scrollIntoView();
 };
 
-// ---------- Giọng đọc thử + sóng âm ----------
+// ---------- Nghe thử bằng chính giọng của shop ----------
 
+let audioThu = null;
 let talking = false;
 function doneTalking() {
   talking = false;
   $('#play').textContent = '▶ Nghe thử';
 }
-$('#play').onclick = () => {
-  const s = window.speechSynthesis;
-  if (!s) { $('#vnote').textContent = 'Trình duyệt này không hỗ trợ đọc thử.'; return; }
-  if (talking) { s.cancel(); doneTalking(); return; }
-  const u = new SpeechSynthesisUtterance($('#say').value);
-  u.lang = 'vi-VN';
-  const v = s.getVoices().find((x) => x.lang.startsWith('vi'));
-  if (v) u.voice = v;
-  else $('#vnote').textContent = 'Máy bạn chưa có giọng tiếng Việt — có thể đọc sai. Giọng thật do shop giao theo đơn.';
-  u.onend = u.onerror = doneTalking;
-  s.cancel();
-  s.speak(u);
-  talking = true;
-  $('#play').textContent = '■ Dừng';
-  kick();
+
+/** Đổ 83 giọng Việt vào ô chọn. Nhóm theo giới tính + vùng cho dễ tìm. */
+function veGiong() {
+  const sel = $('#giongChon');
+  if (!sel) return;
+  const ds = Array.isArray(HANG.giong) ? HANG.giong : [];
+  if (!ds.length) {
+    sel.innerHTML = '<option value="">(chưa có danh sách giọng)</option>';
+    sel.disabled = true;
+    return;
+  }
+  const nhan = (g) => {
+    const gt = g.gioiTinh === 'female' ? 'Nữ' : g.gioiTinh === 'male' ? 'Nam' : '';
+    const vung = { northern: 'Bắc', central: 'Trung', southern: 'Nam', standard: 'Chuẩn' }[g.vung] ?? '';
+    return [g.ten, gt, vung].filter(Boolean).join(' · ');
+  };
+  const nhom = { Nữ: [], Nam: [], Khác: [] };
+  for (const g of ds) {
+    const k = g.gioiTinh === 'female' ? 'Nữ' : g.gioiTinh === 'male' ? 'Nam' : 'Khác';
+    nhom[k].push(g);
+  }
+  sel.innerHTML = Object.entries(nhom)
+    .filter(([, v]) => v.length)
+    .map(([k, v]) => `<optgroup label="${k}">${v.map((g) => `<option value="${esc(g.id)}">${esc(nhan(g))}</option>`).join('')}</optgroup>`)
+    .join('');
+  // Mặc định: giọng đầu của món giọng đọc trong catalog
+  const macDinh = (HANG.sanPham || []).find((p) => p.danhMuc === 'Giọng nói')?.giong;
+  if (macDinh && ds.some((g) => g.id === macDinh)) sel.value = macDinh;
+}
+
+$('#play').onclick = async () => {
+  if (talking) {
+    // Đang phát: dừng
+    if (audioThu) { audioThu.pause(); audioThu = null; }
+    doneTalking();
+    return;
+  }
+  const chu = String($('#say').value ?? '').trim().slice(0, 200);
+  if (chu.length < 2) { $('#vnote').textContent = 'Gõ một câu ngắn để nghe thử.'; return; }
+  const giong = $('#giongChon')?.value || '';
+
+  const nut = $('#play');
+  nut.disabled = true;
+  nut.textContent = 'Đang tạo…';
+  $('#vnote').textContent = 'Đang gọi dịch vụ đọc…';
+  try {
+    const r = await fetch('/api/nghe-thu', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chu, giong }),
+    });
+    const j = await r.json();
+    if (!r.ok || !j.url) throw new Error(j.loi || `Lỗi ${r.status}`);
+    audioThu = new Audio(j.url);
+    audioThu.onended = () => { doneTalking(); if (audioThu) { audioThu = null; } };
+    await audioThu.play();
+    talking = true;
+    nut.textContent = '■ Dừng';
+    $('#vnote').textContent = 'Đây là giọng thật sẽ dùng cho đơn của bạn.';
+    kick();
+  } catch (e) {
+    $('#vnote').textContent = e.message || 'Không tạo được bản thử.';
+  } finally {
+    nut.disabled = false;
+    if (!talking) nut.textContent = '▶ Nghe thử';
+  }
 };
 
 const wc = $('#wave');

@@ -110,6 +110,10 @@ export function dungDon(danhMuc, gioHang) {
       license: sp.license,
       thoiHanNgay: sp.thoiHanNgay,
       danhMuc: sp.danhMuc,
+      // Giọng khách chọn thắng giọng mặc định của món. Không kiểm tính hợp lệ ở
+      // đây — nhà cung cấp mới biết giọng nào tồn tại, và nó trả 403 rõ ràng.
+      ...(sp.giong || dong?.giong ? { giong: String(dong?.giong || sp.giong).slice(0, 64) } : {}),
+      ...(sp.model ? { model: String(sp.model).slice(0, 64) } : {}),
     });
   }
   if (soTien <= 0) return { ok: false, loi: 'Tổng tiền không hợp lệ.' };
