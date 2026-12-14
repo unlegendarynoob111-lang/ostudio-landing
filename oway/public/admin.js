@@ -280,6 +280,9 @@ function moChiTiet(d) {
   const keys = d.giaoHang?.keys?.length
     ? `<h4 style="margin:16px 0 8px;font-size:13px;color:var(--mute)">Key đã phát</h4>${d.giaoHang.keys.map((k) => `<div class="k">${esc(k.key)}</div>`).join('')}`
     : '';
+  const conTay = Array.isArray(d.choThuCong) && d.choThuCong.length
+    ? `<h4 style="margin:16px 0 8px;font-size:13px;color:var(--mute)">Chờ làm tay</h4>${d.choThuCong.map((m) => `<div class="det"><div><span>${esc(m.ten)}</span></div><b>×${m.soLuong}</b></div>`).join('')}`
+    : '';
   const nhatKy = (d.nhatKy ?? []).map((n) => `<div><span>${luc(n.luc)} · ${esc(n.viec)}</span><b>${esc(n.trangThai ?? n.maGiaoDich ?? '')}</b></div>`).join('');
   $('#ctBody').innerHTML = `
     <div class="det">
@@ -290,12 +293,15 @@ function moChiTiet(d) {
       <div><span>Tạo lúc</span><b>${luc(d.luc)}</b></div>
       ${d.daTraLuc ? `<div><span>Trả lúc</span><b>${luc(d.daTraLuc)}</b></div>` : ''}
       ${d.maGiaoDich ? `<div><span>Mã giao dịch</span><b>${esc(d.maGiaoDich)}</b></div>` : ''}
-      ${d.soTienNhan ? `<div><span>Tiền nhận</span><b>${vnd(d.soTienNhan)}</b></div>` : ''}
+      ${Number(d.soTien) === 0
+        ? `<div><span>Thanh toán</span><b style="color:var(--ok)">Miễn phí — không có chuyển khoản</b></div>`
+        : (Number.isFinite(d.soTienNhan) ? `<div><span>Tiền nhận</span><b>${vnd(d.soTienNhan)}</b></div>` : '')}
       ${d.loiGiao ? `<div><span>Lỗi giao</span><b style="color:var(--hot)">${esc(d.loiGiao)}</b></div>` : ''}
     </div>
     <h4 style="margin:0 0 8px;font-size:13px;color:var(--mute)">Món</h4>
     <div class="det">${mon}<div><span style="color:var(--fg)">Tổng</span><b style="color:var(--sun)">${vnd(d.soTien)}</b></div></div>
     ${d.ghiChu ? `<h4 style="margin:0 0 6px;font-size:13px;color:var(--mute)">Ghi chú của khách</h4><p style="font-size:13.5px;margin-bottom:16px">${esc(d.ghiChu)}</p>` : ''}
+    ${conTay}
     ${keys}
     ${nhatKy ? `<h4 style="margin:16px 0 8px;font-size:13px;color:var(--mute)">Nhật ký</h4><div class="det">${nhatKy}</div>` : ''}`;
   $('#chiTiet').showModal();
