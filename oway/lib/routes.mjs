@@ -263,6 +263,35 @@ export function taoRouter(deps) {
       ipHash: bamIp(ip),
     });
 
+    // Đơn 0đ: nhân bản giọng miễn phí là món thật nhưng không có đồng nào đi qua
+    // ngân hàng, nên hai điều kiện bên dưới — có URL đối soát, có tài khoản nhận
+    // tiền — không áp dụng. Chốt luôn với số tiền nhận 0 rồi đẩy sang giao tay.
+    // KHÔNG dựng mã QR: VietQR với số tiền 0 là mã hỏng, và khách không có gì để
+    // chuyển.
+    if (don.soTien === 0) {
+      const daChot = kho.chotDon(don, {
+        soTienNhan: 0,
+        maGiaoDich: `mien-phi:${don.ma}`,
+        reference: null,
+        luc: Date.now(),
+        nguon: 'mien-phi',
+      });
+      if (!daChot) throw new LoiHttp(503, 'Không chốt được đơn miễn phí — thử lại.');
+      const d = kho.layDon(don.ma) ?? don;
+      void giaoHang.chay(d);
+      guiJson(res, 200, {
+        ok: true,
+        ma: d.ma,
+        ct: d.biMat,
+        soTien: 0,
+        mienPhi: true,
+        hetHanLuc: null,
+        thanhToan: null,
+        don: donChoKhach(d, { chu: true }),
+      });
+      return;
+    }
+
     // Không có URL đối soát thì đơn này KHÔNG BAO GIỜ tự chốt: khách quét QR,
     // tiền vào tài khoản, màn hình đứng nguyên "chờ thanh toán". Không bán được
     // trong trạng thái đó — từ chối tạo đơn còn hơn để khách trả tiền vào chỗ mù.

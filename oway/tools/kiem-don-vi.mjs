@@ -401,6 +401,7 @@ function danhMucGia() {
     ['a', { id: 'a', ten: 'A', gia: 10000, donVi: 'cái', kieuGiao: 'tu-dong', license: false, thoiHanNgay: 0, danhMuc: 'Tool', bat: true }],
     ['key', { id: 'key', ten: 'Key', gia: 500000, donVi: 'license', kieuGiao: 'tu-dong', license: true, thoiHanNgay: 365, danhMuc: 'Tool', bat: true }],
     ['tat', { id: 'tat', ten: 'Tắt', gia: 1000, donVi: 'x', kieuGiao: 'tu-dong', license: false, thoiHanNgay: 0, danhMuc: 'Tool', bat: false }],
+    ['mien', { id: 'mien', ten: 'Miễn phí', gia: 0, donVi: 'giọng', kieuGiao: 'thu-cong', license: false, thoiHanNgay: 0, danhMuc: 'Giọng nói', bat: true }],
   ]);
   const goi = new Map([['g1', { id: 'g1', ten: 'G1', gia: 99000, credit: 500, bat: true }]]);
   return { laySanPham: (id) => sp.get(id) ?? null, layGoi: (id) => goi.get(id) ?? null };
@@ -411,6 +412,23 @@ test('dựng đơn: tính tiền theo danh mục, không theo client', () => {
   assert.equal(kq.ok, true);
   assert.equal(kq.soTien, 30000);
   assert.equal(kq.mon[0].ten, 'A');
+});
+
+test('dựng đơn: món 0đ hợp lệ và gắn cờ miễn phí', () => {
+  // Nhân bản giọng là món thật, giá 0. Chặn `soTien <= 0` như bản cũ thì món
+  // miễn phí không bao giờ đặt được — đây là chốt chống tái phát.
+  const kq = dungDon(danhMucGia(), [{ id: 'mien', soLuong: 4 }]);
+  assert.equal(kq.ok, true);
+  assert.equal(kq.soTien, 0);
+  assert.equal(kq.mienPhi, true);
+  assert.equal(kq.mon[0].soLuong, 4);
+});
+
+test('dựng đơn: 0đ + món trả tiền vẫn tính đúng tổng và không gắn cờ miễn phí', () => {
+  const kq = dungDon(danhMucGia(), [{ id: 'mien', soLuong: 1 }, { id: 'a', soLuong: 2 }]);
+  assert.equal(kq.ok, true);
+  assert.equal(kq.soTien, 20000);
+  assert.equal(kq.mienPhi, false);
 });
 
 test('dựng đơn: món tắt hoặc không tồn tại bị từ chối', () => {

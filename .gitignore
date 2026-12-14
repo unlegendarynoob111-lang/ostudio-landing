@@ -7,6 +7,8 @@ _pages/
 # Khoa bi mat — KHONG BAO GIO commit. Dat qua env var tren Render.
 oway/.env
 oway/data/
+# Sổ đơn do test sinh ra — chứa thông tin khách giả, không thuộc về repo
+oway/.test-data/
 *.pem
 
 # Bo ban giao: chua tep env bi mat, KHONG BAO GIO commit

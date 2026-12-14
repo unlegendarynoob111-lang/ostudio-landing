@@ -121,7 +121,9 @@ export function dungDon(danhMuc, gioHang) {
       ...(sp.model ? { model: String(sp.model).slice(0, 64) } : {}),
     });
   }
-  if (soTien <= 0) return { ok: false, loi: 'Tổng tiền không hợp lệ.' };
+  // Đơn 0đ là hợp lệ: nhân bản giọng miễn phí là một món thật, chỉ không có đồng
+  // nào đi qua ngân hàng. Chặn `soTien <= 0` như trước thì món miễn phí không bao
+  // giờ đặt được. Giá âm không tới được đây — `taoDanhMuc` đã bỏ món có giá < 0.
   if (soTien > 500_000_000) return { ok: false, loi: 'Đơn quá lớn — liên hệ shop trực tiếp.' };
-  return { ok: true, mon, soTien };
+  return { ok: true, mon, soTien, mienPhi: soTien === 0 };
 }

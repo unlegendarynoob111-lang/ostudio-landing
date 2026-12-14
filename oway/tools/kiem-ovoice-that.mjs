@@ -85,7 +85,7 @@ try {
     kiem('tạo đơn được', Boolean(ma), JSON.stringify(j).slice(0, 100));
 
     giaoDich = [{
-      transactionID: 'tx-ov-1', amount: '39000',
+      transactionID: 'tx-ov-1', amount: '8400',
       description: 'OW' + String(ma).replace(/^OW/, ''), type: 'IN', transactionDate: null,
     }];
 

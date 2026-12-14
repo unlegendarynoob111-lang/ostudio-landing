@@ -148,10 +148,16 @@ export function taoGiaoHang({ kho, nhaCungCap, license, log = console, onCanhBao
         return hoanTat(hienTai);
       }
 
-      // 3) Chỉ còn món thủ công → chờ người vận hành.
+      // 3) Chỉ còn món thủ công → chờ người vận hành. `choThuCong` phải ghi ngay
+      // tại đây: đơn thuần thủ công không đi qua `hoanTat` (nhánh đó chỉ chạy khi
+      // có món tự động), nên thiếu dòng này thì khách thấy "Chờ shop giao tay"
+      // mà không biết shop đang nợ món gì.
       const conThuCong = hienTai.mon.filter((m) => m.kieuGiao === 'thu-cong');
       if (conThuCong.length) {
-        kho.capNhatDon(hienTai.ma, { trangThai: 'cho-giao' }, 'cho-giao-tay');
+        kho.capNhatDon(hienTai.ma, {
+          trangThai: 'cho-giao',
+          choThuCong: conThuCong.map((m) => ({ monId: m.id, ten: m.ten, soLuong: m.soLuong })),
+        }, 'cho-giao-tay');
         return;
       }
 

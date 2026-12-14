@@ -238,7 +238,7 @@ test('thiếu tiền → không chốt, sinh cảnh báo đối soát', async ()
   const don = await tao.json();
 
   mayGia.chuKy.giaoDich = [
-    { transactionID: 'THIEU' + Date.now(), amount: '10000', description: `OW${don.ma}`, transactionDate: new Date().toISOString(), type: 'IN' },
+    { transactionID: 'THIEU' + Date.now(), amount: '5000', description: `OW${don.ma}`, transactionDate: new Date().toISOString(), type: 'IN' },
   ];
   await cho(6000);
 
@@ -246,6 +246,51 @@ test('thiếu tiền → không chốt, sinh cảnh báo đối soát', async ()
   const kq = await r.json();
   assert.equal(kq.don.trangThai, 'cho-thanh-toan');
   assert.equal(kq.don.soTienNhan, null);
+});
+
+test('đơn miễn phí (nhân bản giọng 0đ) chốt ngay, không QR, không chờ ngân hàng', async () => {
+  const tao = await fetch(`${goc2}/api/don`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ gioHang: [{ id: 'nhan-ban-giong', soLuong: 3 }], khach: { ten: 'Khách Miễn Phí', lienHe: '0901234567' } }),
+  });
+  assert.equal(tao.status, 200);
+  const don = await tao.json();
+  assert.equal(don.ok, true);
+  assert.equal(don.soTien, 0);
+  assert.equal(don.mienPhi, true);
+  assert.equal(don.thanhToan, null);
+  assert.equal(don.hetHanLuc, null);
+  assert.equal(don.don.daTra, true);
+  // Chốt bằng số tiền nhận 0, không phải "đã nhận 8.400đ của ai đó".
+  assert.equal(don.don.soTienNhan, 0);
+  assert.equal(don.don.maGiaoDich, `mien-phi:${don.ma}`);
+
+  let d = don.don;
+  for (let i = 0; i < 40; i++) {
+    await cho(200);
+    const r = await fetch(`${goc2}/api/don/${don.ma}?ct=${encodeURIComponent(don.ct)}`);
+    d = (await r.json()).don;
+    if (d.trangThai === 'cho-giao') break;
+  }
+  assert.equal(d.trangThai, 'cho-giao');
+  assert.equal(d.choThuCong?.[0]?.monId, 'nhan-ban-giong');
+  assert.equal(d.choThuCong?.[0]?.soLuong, 3);
+});
+
+test('miễn phí + món trả tiền → vẫn tính tiền và vẫn có QR', async () => {
+  const tao = await fetch(`${goc2}/api/don`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      gioHang: [{ id: 'nhan-ban-giong', soLuong: 1 }, { id: 'giong-doc-tts', soLuong: 1 }],
+      khach: { ten: 'Khách Lẫn', lienHe: '0901234567' },
+    }),
+  });
+  const don = await tao.json();
+  assert.equal(don.soTien, 8400);
+  assert.equal(don.mienPhi, undefined);
+  assert.ok(String(don.thanhToan?.qrUrl ?? '').includes('/qr.svg'));
 });
 
 test('cùng mã giao dịch gửi hai lần chỉ chốt một lần', async () => {

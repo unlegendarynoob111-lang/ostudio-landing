@@ -138,7 +138,13 @@ function conLai(hetHanLuc) {
 }
 
 function ve(don) {
-  const [nhan, kieu] = NHAN[don.trangThai] ?? [don.trangThai, ''];
+  // Đơn 0đ (nhân bản giọng miễn phí) không có bước chuyển khoản — trạng thái nội
+  // bộ vẫn là "đã thanh toán" vì máy trạng thái chỉ có một cửa vào, nhưng nói với
+  // khách là "đã nhận tiền" thì sai: không có đồng nào chuyển.
+  const mienPhi = Number(don.soTien) === 0;
+  const [nhan, kieu] = mienPhi
+    ? [don.trangThai === 'cho-giao' ? 'Miễn phí · chờ shop' : 'Miễn phí', 'ok']
+    : (NHAN[don.trangThai] ?? [don.trangThai, '']);
   const dangCho = don.trangThai === 'cho-thanh-toan';
   const daXong = don.trangThai === 'da-giao';
   const huy = don.trangThai === 'da-huy';
@@ -183,9 +189,15 @@ function ve(don) {
 
   const loi = don.loiGiao ? `<div class="box" style="border-color:rgba(255,92,138,.35)"><p class="gh" style="color:#ffc2d3">Shop ghi nhận: ${esc(don.loiGiao)}</p><p class="gh" style="margin-top:8px">Đơn đã thanh toán vẫn được giữ. Shop sẽ xử lý và giao cho bạn.</p></div>` : '';
 
+  const mienPhiHtml = mienPhi ? `
+    <div class="box">
+      <h3 style="font-size:18px;margin-bottom:10px">Không cần chuyển khoản</h3>
+      <p class="gh">Đơn này miễn phí. Shop sẽ liên hệ <b style="color:var(--fg)">${esc(don.khach.ten || 'bạn')}</b> để nhận bản thu giọng và tạo giọng riêng cho bạn.</p>
+    </div>` : '';
+
   const buoc = [
     ['Đặt đơn', true],
-    ['Chuyển khoản', don.daTra || huy],
+    [mienPhi ? 'Xác nhận' : 'Chuyển khoản', mienPhi ? true : (don.daTra || huy)],
     ['Nhận hàng', daXong],
   ];
 
@@ -200,6 +212,7 @@ function ve(don) {
 
     ${huy ? `<div class="box"><p class="gh">Đơn này đã đóng${don.hetHanLuc && Date.now() > don.hetHanLuc ? ' vì quá hạn thanh toán' : ''}. Bạn chưa mất gì — <a href="/">đặt lại đơn mới</a>.</p></div>` : ''}
     ${thanhToanHtml}
+    ${mienPhiHtml}
     ${giaoHtml}
     ${thuCong}
     ${loi}

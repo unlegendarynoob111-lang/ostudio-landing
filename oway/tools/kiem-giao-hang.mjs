@@ -139,7 +139,7 @@ try {
 
   console.log('\n2) TTS → ra file, ghi đúng nội dung + giọng khách chọn');
   {
-    const kq = await datDonVaTra('giong-doc-tts', 39000, 'Xin chào thế giới');
+    const kq = await datDonVaTra('giong-doc-tts', 8400, 'Xin chào thế giới');
     kiem('đơn giao xong', kq.don?.trangThai === 'da-giao', String(kq.don?.trangThai));
     const v = kq.don?.viec?.[0];
     kiem('có kết quả', Boolean(v?.ketQua?.length), JSON.stringify(v?.ketQua ?? []));
