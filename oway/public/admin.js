@@ -281,7 +281,7 @@ function moChiTiet(d) {
     ? `<h4 style="margin:16px 0 8px;font-size:13px;color:var(--mute)">Key đã phát</h4>${d.giaoHang.keys.map((k) => `<div class="k">${esc(k.key)}</div>`).join('')}`
     : '';
   const conTay = Array.isArray(d.choThuCong) && d.choThuCong.length
-    ? `<h4 style="margin:16px 0 8px;font-size:13px;color:var(--mute)">Chờ làm tay</h4>${d.choThuCong.map((m) => `<div class="det"><div><span>${esc(m.ten)}</span></div><b>×${m.soLuong}</b></div>`).join('')}`
+    ? `<h4 style="margin:16px 0 8px;font-size:13px;color:var(--mute)">Chờ làm tay</h4><div class="det">${d.choThuCong.map((m) => `<div><span>${esc(m.ten)}</span><b>×${m.soLuong}</b></div>`).join('')}</div>`
     : '';
   const nhatKy = (d.nhatKy ?? []).map((n) => `<div><span>${luc(n.luc)} · ${esc(n.viec)}</span><b>${esc(n.trangThai ?? n.maGiaoDich ?? '')}</b></div>`).join('');
   $('#ctBody').innerHTML = `
