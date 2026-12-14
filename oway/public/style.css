@@ -22,7 +22,7 @@ nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;padding-block:12
      trong suốt thì chữ của trang chạy xuyên qua và chồng lên link. */
   background:var(--bg)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
-.bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 8px 0 14px;border-radius:99px;border:1px solid transparent;
+.bar{position:relative;display:flex;align-items:center;gap:16px;height:60px;padding:0 8px 0 14px;border-radius:99px;border:1px solid transparent;
   background:linear-gradient(rgba(17,15,36,.94),rgba(17,15,36,.94)) padding-box,
   linear-gradient(100deg,rgba(255,180,92,.55),rgba(255,92,138,.2) 35%,rgba(255,255,255,.08) 65%,rgba(126,231,255,.5)) border-box;
   box-shadow:0 18px 40px -22px #000}
@@ -30,16 +30,22 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .logo i{width:32px;height:32px;border-radius:50%;background:conic-gradient(from 210deg,var(--sun),var(--hot),#6138d9,var(--ice),var(--sun));
   -webkit-mask:radial-gradient(circle,transparent 7px,#000 7.5px);mask:radial-gradient(circle,transparent 7px,#000 7.5px);transition:transform .6s}
 .logo:hover i{transform:rotate(180deg)}
-/* Thanh nav: `.links` nằm trong luồng flex, KHÔNG absolute giữa thanh. Bản gốc
-   dùng absolute + translateX(-50%) nên khi thêm link "Tài khoản", nó dài ra và
-   tràn sang hai bên, đè lên logo và nút giỏ ở màn ~1000px. */
-.links{display:flex;gap:2px;padding:4px;border-radius:99px;background:rgba(255,255,255,.05);
-  font-size:13.5px;font-weight:500;white-space:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none}
-.links::-webkit-scrollbar{display:none}
+/* Thanh nav: logo, dải link, rồi cụm nút đẩy sang phải bằng margin-left:auto.
+   Không dùng `justify-content:space-between` và không canh giữa tuyệt đối:
+   - space-between chia đều khoảng trống, mà cụm nút rộng gấp ba logo, nên dải
+     link lệch trái ~150px so với tâm thanh ở màn 1440 — nhìn như thanh bị đẩy.
+   - absolute + translateX(-50%) thì đúng tâm, nhưng ở 921–1100 dải link đè lên
+     nút "Tài khoản" vì cụm nút chiếm hơn nửa bề rộng.
+   Ghép dải link sát logo thì không có phép tính nào để lệch, ở mọi bề rộng.
+
+   Dải link KHÔNG được co: co lại thì nó cắt chữ giữa từ — "Gói mua" hiện thành
+   "G" — vì pill có overflow. Thiếu chỗ thì nó xuống hàng riêng (xem @media). */
+.links{display:flex;flex:0 0 auto;gap:2px;padding:4px;border-radius:99px;background:rgba(255,255,255,.05);
+  font-size:13.5px;font-weight:500;white-space:nowrap}
 .links a{padding:6px 16px;border-radius:99px;color:var(--mute);transition:background .25s,color .25s}
 .links a:hover{color:var(--fg);background:rgba(255,255,255,.07)}
 .links a[aria-current=true]{background:var(--fg);color:var(--bg)}
-.acts{display:flex;align-items:center;gap:8px}
+.acts{display:flex;align-items:center;gap:8px;margin-left:auto}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;white-space:nowrap;transition:transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-2px)}
 .btn[disabled]{opacity:.55;cursor:progress;transform:none}
@@ -92,7 +98,18 @@ canvas.art{width:100%;height:100%;display:block;background:var(--panel);transiti
 .voice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:34px;
   background:linear-gradient(135deg,#221a4a,#15132b 60%);border:1px solid var(--line);border-radius:30px;padding:clamp(20px,4vw,48px)}
 .voice>*{min-width:0}
-.voice textarea{width:100%;min-height:110px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}
+/* Ô chọn giọng. `width:100%` là bắt buộc: select không co theo khung, nó rộng
+   bằng option dài nhất — tên giọng kèm giới tính và vùng đẩy nó lên 436px, và
+   cả trang rộng ra 473px trên điện thoại 390px (thanh cuộn ngang, mép phải bị
+   cắt). Mũi tên vẽ bằng gradient vì `appearance:none` bỏ mũi tên mặc định. */
+#giongChon{width:100%;max-width:100%;background-color:var(--bg);border:1px solid var(--line);
+  border-radius:14px;padding:12px 38px 12px 14px;margin:0 0 14px;font-size:14.5px;color:var(--fg);
+  appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);
+  background-position:calc(100% - 19px) 50%,calc(100% - 13px) 50%;
+  background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+#giongChon:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+#giongChon option{background:var(--panel);color:var(--fg)}
 #wave{width:100%;height:190px;display:block;align-self:center}
 
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px}
@@ -181,16 +198,40 @@ h1 .grad.swap{animation:flip .7s cubic-bezier(.2,.9,.2,1)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);
   padding:10px 18px;border-radius:99px;font-size:13.5px;font-weight:600;z-index:60;width:max-content;max-width:90%}
 
-@media(max-width:860px){
-  .bar{height:auto;flex-wrap:wrap;padding:8px 8px 8px 14px;border-radius:26px;row-gap:6px}
-  .links{position:static;transform:none;order:3;width:100%;justify-content:space-between}
-  .links a{padding:5px 10px}
-  .hero{margin-top:-128px;padding-top:128px}
-  section{scroll-margin-top:118px}
+/* 900–1040: nút và link bớt đệm để logo + dải link + cụm nút vẫn vừa MỘT dòng.
+   Đo được: một dòng cần 914px nội dung; bớt đệm còn ~844px, nên tới ~900 vẫn vừa. */
+@media(max-width:1040px){
+  .links a{padding:6px 12px}
+  .acts .btn{padding:9px 13px;font-size:13.5px}
+}
+/* Dưới 920 thì không đủ chỗ trên một dòng. Dải link xuống hàng riêng, co đúng
+   nội dung và canh giữa. Trước đây nó `width:100%;justify-content:space-between`
+   nên bốn link bị đẩy ra hai mép, lệch hẳn khỏi logo — đó là thanh bị "lệch". */
+@media(max-width:920px){
+  .bar{height:auto;flex-wrap:wrap;padding:8px 10px 10px 14px;border-radius:26px;row-gap:8px}
+  /* Ngắt dòng bằng một phần tử rỗng chiếm hết hàng: `order:3` chỉ đổi thứ tự vẽ,
+     không đẩy được dải link xuống hàng — thiếu dòng này nó vẫn chen lên hàng một
+     và bị cắt mất chữ cuối. */
+  .bar::before{content:"";order:2;flex-basis:100%;height:0}
+  .links{order:3;width:max-content;max-width:100%;margin-inline:auto;justify-content:center}
+  .links a{padding:6px 14px}
+  /* Nav hai hàng cao ~113px; hero phải chui xuống dưới nó, nếu không hở một khe
+     nền trang giữa nav và hero. */
+  .hero{margin-top:-140px;padding-top:140px}
+  section{scroll-margin-top:140px}
+}
+/* Từ 560 xuống, cụm nút (logo 105 + nút 383 > bề rộng thanh) không còn vừa hàng
+   với logo, nav sẽ thành ba hàng. Bỏ nút phụ "Tra cứu đơn" — vẫn vào được từ
+   footer — để giữ hai hàng và giữ nút mua. */
+@media(max-width:560px){
+  #lookupBtn{display:none}
+}
+/* Dưới 450 thì cả nút "Mua gói" cũng không vừa hàng logo (105 + 16 + 268 > bề
+   rộng còn lại); bỏ nó, giữ giỏ hàng và "Tài khoản". */
+@media(max-width:450px){
+  .acts .solid{display:none}
 }
 @media(max-width:460px){
-  .acts .solid{display:none}
-  #lookupBtn{display:none}
   .links{font-size:12.5px;gap:0}
   .links a{padding:5px 6px}
 }
